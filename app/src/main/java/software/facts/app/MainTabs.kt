@@ -32,6 +32,9 @@ import androidx.navigation.compose.rememberNavController
 import software.facts.app.core.Role
 import software.facts.app.core.User
 import software.facts.app.feature.account.AccountScreen
+import software.facts.app.feature.dailyreport.DailyReportScreen
+import software.facts.app.feature.dailyreport.PendingReviewScreen
+import software.facts.app.feature.dashboard.DashboardScreen
 import software.facts.app.feature.reports.MyReportsScreen
 import software.facts.app.feature.today.TodayScreen
 import software.facts.app.session.SessionViewModel
@@ -100,8 +103,9 @@ private fun NavGraphBuilder.studentScreens(nav: NavHostController) {
 }
 
 private fun NavGraphBuilder.managerScreens(isDirector: Boolean, nav: NavHostController) {
-    composable("dashboard") { Placeholder("Dashboard") }
-    composable("daily-report") { Placeholder("Daily report") }
+    composable("dashboard") { DashboardScreen() }
+    composable("daily-report") { DailyReportScreen(onOpenPending = { nav.navigate("daily-report/pending") }) }
+    composable("daily-report/pending") { PendingReviewScreen(canReview = isDirector, onBack = nav::popBackStack) }
     composable("live-map") { Placeholder("Live map") }
 }
 

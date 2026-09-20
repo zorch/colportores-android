@@ -6,18 +6,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -40,6 +34,7 @@ import software.facts.app.core.DailyStatus
 import software.facts.app.core.Format
 import software.facts.app.core.PaymentMethod
 import software.facts.app.core.Person
+import software.facts.app.ui.DateRow
 import software.facts.app.ui.ErrorText
 import software.facts.app.ui.FormDialog
 import software.facts.app.ui.LabeledRow
@@ -48,9 +43,7 @@ import software.facts.app.ui.RowDivider
 import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
 import java.math.BigDecimal
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 sealed interface DailyFormMode {
     data class Create(val day: String) : DailyFormMode
@@ -129,7 +122,7 @@ fun DailyForm(mode: DailyFormMode, leaders: List<Person>, onClose: (saved: Boole
     ) {
         Section {
             if (editing == null) {
-                DateRow(date) { date = it }
+                DateRow("Date", date) { date = it }
                 RowDivider()
             }
             LeaderRow(leaders, editing?.leader, leaderId) { leaderId = it }
@@ -161,37 +154,6 @@ fun DailyForm(mode: DailyFormMode, leaders: List<Person>, onClose: (saved: Boole
         ErrorText(error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateRow(date: LocalDate, onChange: (LocalDate) -> Unit) {
-    var picking by remember { mutableStateOf(false) }
-    LabeledRow("Date", Format.day(Format.apiDay(date))) { picking = true }
-
-    if (picking) {
-        // The picker works in UTC millis; API days are plain calendar dates.
-        val today = LocalDate.now()
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long) = !utcTimeMillis.toUtcDate().isAfter(today)
-                override fun isSelectableYear(year: Int) = year <= today.year
-            },
-        )
-        DatePickerDialog(
-            onDismissRequest = { picking = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { onChange(it.toUtcDate()) }
-                    picking = false
-                }) { Text("OK") }
-            },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
-        ) { DatePicker(state) }
-    }
-}
-
-private fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atOffset(ZoneOffset.UTC).toLocalDate()
 
 @Composable
 private fun LeaderRow(leaders: List<Person>, current: Person?, selected: Int?, onSelect: (Int) -> Unit) {

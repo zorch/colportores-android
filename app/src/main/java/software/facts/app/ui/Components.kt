@@ -167,8 +167,8 @@ fun StatTile(title: String, value: String, caption: String? = null, modifier: Mo
 }
 
 @Composable
-fun DailyRow(daily: Daily, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
-    SectionRow(modifier, onClick) {
+fun DailyRow(daily: Daily, modifier: Modifier = Modifier, verticalPadding: Dp = 14.dp, onClick: (() -> Unit)? = null) {
+    SectionRow(modifier, onClick, verticalPadding) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(Format.day(daily.date), fontWeight = FontWeight.Medium)
             Text(
