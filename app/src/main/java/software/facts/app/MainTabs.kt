@@ -29,6 +29,8 @@ import androidx.navigation.compose.rememberNavController
 import software.facts.app.core.Role
 import software.facts.app.core.User
 import software.facts.app.feature.account.AccountScreen
+import software.facts.app.feature.account.ProfileScreen
+import software.facts.app.feature.account.ProgramsScreen
 import software.facts.app.feature.dailyreport.DailyReportScreen
 import software.facts.app.feature.dailyreport.PendingReviewScreen
 import software.facts.app.feature.dashboard.DashboardScreen
@@ -83,7 +85,10 @@ fun MainTabs(user: User, session: SessionViewModel, initialTab: Int) {
             modifier = PaddingValues(bottom = padding.calculateBottomPadding()).let { Modifier.padding(it).consumeWindowInsets(it) },
         ) {
             if (user.role.managesProgram) managerScreens(user.role == Role.DIRECTOR, nav) else studentScreens(nav)
-            composable(accountTab.route) { AccountScreen(user, session) }
+            composable(accountTab.route) { AccountScreen(user, session, onNavigate = nav::navigate) }
+            composable("account/profile") { ProfileScreen(user, session, onBack = nav::popBackStack) }
+            composable("account/programs") { ProgramsScreen(user.currentProgram?.id, session, onBack = nav::popBackStack) }
+            composable("account/location") { LocationScreen(onBack = nav::popBackStack) }
         }
     }
 }

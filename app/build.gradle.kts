@@ -13,6 +13,11 @@ val mapsApiKey: String = rootProject.file("local.properties").takeIf { it.exists
     ?: System.getenv("MAPS_API_KEY")
     ?: ""
 
+// Release signing: keystore.properties (not committed) with storeFile, storePassword, keyAlias, keyPassword.
+// Without it, assembleRelease / bundleRelease produce unsigned artifacts.
+val keystoreProperties: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }
+    ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
+
 android {
     namespace = "software.facts.app"
     compileSdk = 37
@@ -26,6 +31,17 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
+    signingConfigs {
+        keystoreProperties?.let { properties ->
+            create("release") {
+                storeFile = rootProject.file(properties.getProperty("storeFile"))
+                storePassword = properties.getProperty("storePassword")
+                keyAlias = properties.getProperty("keyAlias")
+                keyPassword = properties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // 10.0.2.2 is the emulator's alias for the host machine (php artisan serve --host=0.0.0.0).
@@ -33,6 +49,7 @@ android {
         }
         release {
             buildConfigField("String", "API_BASE_URL", "\"https://facts.software\"")
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -1,0 +1,87 @@
+# FACTS for Android
+
+Native Kotlin / Jetpack Compose companion to [facts.software](https://facts.software) for canvassing programs, at
+feature parity with the iOS app (`../colportores-ios`): students file daily donation reports and share their location
+in the field; leaders and directors get the dashboard, the daily report, the review queue and the live map.
+
+- **API contract:** `../colportores/docs/MOBILE_API.md` · **Plan, Google Play checklist:** `../colportores/docs/MOBILE_APPS_PLAN.md` §4
+- minSdk 26, target/compile SDK 37. Compose + Material 3, Navigation-Compose, ViewModel + StateFlow, Retrofit + OkHttp +
+  kotlinx.serialization, Play Services Location, Maps Compose, Room (GPS queue only). No DI framework: see `AppContainer`.
+
+## Run it
+
+```bash
+# 1. API with demo data (never touches the real database) — from ../colportores
+DB_DATABASE=colportores_testing php artisan migrate:fresh --seeder=MobileDemoSeeder
+DB_DATABASE=colportores_testing php artisan serve --no-reload --host=0.0.0.0
+
+# 2. App (JDK 17+; local.properties needs sdk.dir)
+./gradlew :app:installDebug        # Debug talks to http://10.0.2.2:8000 (the emulator's host), Release to https://facts.software
+```
+Demo logins: `student@demo.test`, `leader@demo.test`, `director@demo.test` — password `password`.
+
+**Google Maps key (Live map):** add `MAPS_API_KEY=...` to `local.properties` (or the environment). The key needs
+"Maps SDK for Android" enabled; restrict it to package `software.facts.app` + your signing SHA-1. Without a key the
+Live map loads its data but draws a blank map.
+
+To run on a phone against your computer, change `API_BASE_URL` for debug in `app/build.gradle.kts` and allow that host
+in `app/src/debug/res/xml/network_security_config.xml` (cleartext is only ever allowed in debug, and only to listed hosts).
+
+## Tests
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+`ApiDecodingTest` pins the JSON shapes the app depends on, with the same payloads as `FactsTests/APIDecodingTests.swift`;
+their counterpart in the backend is `tests/Feature/MobileApiTest.php`.
+
+## Scripted launches (debug only) — handy for Play Store screenshots
+
+```bash
+adb shell am start -n software.facts.app/.MainActivity \
+  --es facts_email leader@demo.test --es facts_password password --ei facts_tab 2
+adb exec-out screencap -p > map.png
+```
+
+## Release
+
+Create an upload keystore once and describe it in `keystore.properties` (git-ignored) at the repo root:
+
+```properties
+storeFile=upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+```bash
+keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+./gradlew :app:bundleRelease       # app/build/outputs/bundle/release/app-release.aab, R8-minified
+```
+Without `keystore.properties` the release artifacts are built unsigned.
+
+## Layout
+
+```
+app/src/main/java/software/facts/app/
+  FactsApp, MainActivity, MainTabs   entry point, AppContainer, tabs per role
+  core/      ApiClient (Retrofit, Bearer, 401 → sign out), Models (the contract), TokenStore (Keystore), Format
+  session/   SessionViewModel: Loading / SignedOut / Unreachable / SignedIn(user)
+  location/  LocationService (foreground service), LocationTracker (protocol), PingQueue (Room)
+  feature/   login, today (+DailyForm, BooksForm), reports, dashboard, dailyreport (+Pending), livemap, location, account
+  ui/        theme and the shared pieces: Loadable, Section rows, StatTile, BarChart, FormDialog
+```
+
+Design notes worth knowing before changing things:
+- Everything the API returns is scoped to the user's **current program**; `MainActivity` wraps the tabs in
+  `key(currentProgram.id)`, so switching programs rebuilds every screen and its ViewModels.
+- Location sharing is a **server-side switch** (the web shows it too). The phone only tracks while it is on, from a
+  foreground service of type `location` with a persistent notification, started from the UI. That is why "while in use"
+  permission is enough: **do not add `ACCESS_BACKGROUND_LOCATION`** (it triggers Play's special review) and keep the
+  prominent disclosure that precedes the system permission dialog.
+- Queue protocol (same as iOS): fixes ≤ 100 m accuracy, ≥ 20 s apart → Room → batches of ≤ 200 every ≥ 60 s → removed
+  only on 2xx → **409 stops tracking and drops the queue** → opting out drops the queue first and then tells the server
+  (if that call fails offline, the opt-out is retried before the server's switch is trusted again) → 1000-point cap.
+- The service stops itself; `LocationTracker.stop()` never calls `stopService()`, because stopping a service whose
+  `startForegroundService()` is still pending crashes the app.
+- No `BOOT_COMPLETED` in v1 (iOS does not survive a reboot either): tracking resumes the next time the app is opened.
+  Aggressive OEM battery savers can kill the service — the notification disappears when that happens.

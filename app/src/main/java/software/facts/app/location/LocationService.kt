@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.NotificationCompat
@@ -50,7 +51,8 @@ class LocationService : Service() {
         }
         try {
             // Always first: startForegroundService() must be answered even when we are about to stop.
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), type)
             if (!tracker.sharing.value) {
                 stopSelf()
                 return START_NOT_STICKY
