@@ -1,0 +1,187 @@
+package software.facts.app.feature.livemap
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.MarkerComposable
+import com.google.maps.android.compose.Polyline
+import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
+import kotlinx.coroutines.delay
+import software.facts.app.core.Format
+import software.facts.app.core.LiveMap
+import software.facts.app.ui.LocalContainer
+import software.facts.app.ui.Screen
+import software.facts.app.ui.StatusColors
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LiveMapScreen() {
+    val api = LocalContainer.current.api
+    val model = viewModel { LiveMapViewModel(api) }
+    val state by model.state.collectAsStateWithLifecycle()
+    val camera = rememberCameraPositionState()
+
+    // Same cadence as the web map, and only while this screen is the one on display.
+    val lifecycle = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                model.refresh()
+                delay(30_000)
+            }
+        }
+    }
+
+    Screen("Live map") { padding ->
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            val widthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
+            val heightPx = with(LocalDensity.current) { maxHeight.roundToPx() }
+
+            // Only once: later refreshes must not undo the user's panning.
+            LaunchedEffect(state.loaded) {
+                val bounds = LiveMapViewModel.frame(state.located.map { LatLng(it.lat!!, it.lng!!) })
+                if (state.loaded && bounds != null) camera.move(CameraUpdateFactory.newLatLngBounds(bounds, widthPx, heightPx, 0))
+            }
+
+            GoogleMap(
+                modifier = Modifier.fillMaxSize(),
+                cameraPositionState = camera,
+                uiSettings = MapUiSettings(mapToolbarEnabled = false),
+            ) {
+                state.located.forEach { person ->
+                    MarkerComposable(
+                        person.live,
+                        state = rememberUpdatedMarkerState(LatLng(person.lat!!, person.lng!!)),
+                        title = person.name,
+                        onClick = {
+                            model.select(person)
+                            true
+                        },
+                    ) { PersonPin(person.live) }
+                }
+                if (state.trail.size > 1) {
+                    Polyline(points = state.trail, color = Color(0xFF1A73E8), width = with(LocalDensity.current) { 4.dp.toPx() })
+                }
+            }
+
+            if (state.loaded) {
+                Surface(
+                    Modifier.align(Alignment.TopCenter).padding(top = 8.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.92f),
+                    shadowElevation = 2.dp,
+                ) {
+                    Text(
+                        state.summary,
+                        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+        }
+    }
+
+    state.selected?.let { person ->
+        ModalBottomSheet(onDismissRequest = { model.select(null) }) { MemberSheet(person) }
+    }
+}
+
+@Composable
+private fun PersonPin(live: Boolean) {
+    Box(
+        Modifier.size(36.dp)
+            .background(if (live) StatusColors.accepted else Color(0xFF8A8F8B), CircleShape)
+            .border(2.dp, Color.White, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (live) Icons.AutoMirrored.Filled.DirectionsWalk else Icons.Default.Place,
+            contentDescription = null,
+            Modifier.size(22.dp),
+            tint = Color.White,
+        )
+    }
+}
+
+@Composable
+private fun MemberSheet(person: LiveMap.Member) {
+    val context = LocalContext.current
+    val seen = Format.relative(person.at)?.let { "Last seen $it" } ?: "No location yet"
+    val status = when {
+        person.live -> "Live now"
+        person.sharing -> seen
+        else -> "$seen · sharing off"
+    }
+
+    Column(
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(person.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val color = if (person.live) StatusColors.accepted else MaterialTheme.colorScheme.onSurfaceVariant
+            Icon(if (person.live) Icons.Default.Sensors else Icons.Default.Schedule, contentDescription = null, tint = color)
+            Text(status, color = color)
+        }
+        val phone = person.phone.orEmpty()
+        if (phone.isNotEmpty()) {
+            OutlinedButton(onClick = {
+                // ACTION_DIAL opens the dialer with the number filled in: no CALL_PHONE permission needed.
+                val number = phone.filter { it.isDigit() || it == '+' }
+                context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
+            }) {
+                Icon(Icons.Default.Phone, contentDescription = null, Modifier.padding(end = 8.dp).size(18.dp))
+                Text("Call $phone")
+            }
+        }
+        Text(
+            "The blue line is today's route.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

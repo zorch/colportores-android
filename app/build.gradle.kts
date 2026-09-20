@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
+
+// Google Maps key for the Live map: MAPS_API_KEY=... in local.properties (not committed) or the environment.
+val mapsApiKey: String = rootProject.file("local.properties").takeIf { it.exists() }
+    ?.let { file -> Properties().apply { file.inputStream().use(::load) }.getProperty("MAPS_API_KEY") }
+    ?: System.getenv("MAPS_API_KEY")
+    ?: ""
 
 android {
     namespace = "software.facts.app"
@@ -14,6 +23,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
     }
 
     buildTypes {
@@ -54,6 +64,10 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.serialization)
     implementation(libs.okhttp)
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    implementation(libs.play.services.location)
+    implementation(libs.maps.compose)
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)

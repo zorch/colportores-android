@@ -1,9 +1,7 @@
 package software.facts.app
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -19,7 +17,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -35,10 +32,11 @@ import software.facts.app.feature.account.AccountScreen
 import software.facts.app.feature.dailyreport.DailyReportScreen
 import software.facts.app.feature.dailyreport.PendingReviewScreen
 import software.facts.app.feature.dashboard.DashboardScreen
+import software.facts.app.feature.livemap.LiveMapScreen
+import software.facts.app.feature.location.LocationScreen
 import software.facts.app.feature.reports.MyReportsScreen
 import software.facts.app.feature.today.TodayScreen
 import software.facts.app.session.SessionViewModel
-import software.facts.app.ui.Screen
 
 private class Tab(val route: String, val label: String, val icon: ImageVector)
 
@@ -99,19 +97,12 @@ private fun NavHostController.switchTab(route: String) = navigate(route) {
 private fun NavGraphBuilder.studentScreens(nav: NavHostController) {
     composable("today") { TodayScreen() }
     composable("my-reports") { MyReportsScreen() }
-    composable("location") { Placeholder("Location") }
+    composable("location") { LocationScreen() }
 }
 
 private fun NavGraphBuilder.managerScreens(isDirector: Boolean, nav: NavHostController) {
     composable("dashboard") { DashboardScreen() }
     composable("daily-report") { DailyReportScreen(onOpenPending = { nav.navigate("daily-report/pending") }) }
     composable("daily-report/pending") { PendingReviewScreen(canReview = isDirector, onBack = nav::popBackStack) }
-    composable("live-map") { Placeholder("Live map") }
-}
-
-@Composable
-private fun Placeholder(title: String) {
-    Screen(title) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text("Coming in the next milestone") }
-    }
+    composable("live-map") { LiveMapScreen() }
 }

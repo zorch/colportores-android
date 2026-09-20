@@ -42,6 +42,7 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 _state.value = SessionState.SignedIn(api.call { me() }.data)
+                container.tracker.refresh()
             } catch (e: ApiException) {
                 if (e.status != 401) _state.value = SessionState.Unreachable(e.message)
             }
@@ -58,6 +59,7 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         }
         container.tokens.token = response.token
         _state.value = SessionState.SignedIn(response.user)
+        container.tracker.refresh()
     }
 
     suspend fun switchProgram(program: Program) {
@@ -81,6 +83,7 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Drops the session without calling the API (scripted debug launches start clean). */
     fun clear() {
+        container.tracker.reset()
         container.tokens.token = null
         _state.value = SessionState.SignedOut
     }
