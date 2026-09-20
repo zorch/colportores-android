@@ -32,6 +32,8 @@ import androidx.navigation.compose.rememberNavController
 import software.facts.app.core.Role
 import software.facts.app.core.User
 import software.facts.app.feature.account.AccountScreen
+import software.facts.app.feature.reports.MyReportsScreen
+import software.facts.app.feature.today.TodayScreen
 import software.facts.app.session.SessionViewModel
 import software.facts.app.ui.Screen
 
@@ -92,8 +94,8 @@ private fun NavHostController.switchTab(route: String) = navigate(route) {
 }
 
 private fun NavGraphBuilder.studentScreens(nav: NavHostController) {
-    composable("today") { Placeholder("Today") }
-    composable("my-reports") { Placeholder("My reports") }
+    composable("today") { TodayScreen() }
+    composable("my-reports") { MyReportsScreen() }
     composable("location") { Placeholder("Location") }
 }
 
