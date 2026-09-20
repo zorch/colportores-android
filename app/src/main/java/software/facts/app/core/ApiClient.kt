@@ -1,0 +1,111 @@
+package software.facts.app.core
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import retrofit2.HttpException
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.PATCH
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
+import retrofit2.http.Query
+import software.facts.app.BuildConfig
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
+
+class ApiException(val status: Int, override val message: String) : Exception(message) {
+    /** 409 on /location/pings means sharing was switched off elsewhere. */
+    val isConflict: Boolean get() = status == 409
+}
+
+interface FactsApi {
+    @POST("auth/login") suspend fun login(@Body body: JsonObject): LoginResponse
+    @POST("auth/logout") suspend fun logout(): Ok
+    @GET("me") suspend fun me(): Envelope<User>
+    @PATCH("me") suspend fun updateMe(@Body body: JsonObject): Envelope<User>
+    @GET("me/programs") suspend fun programs(): Envelope<List<Program>>
+    @PUT("me/program") suspend fun switchProgram(@Body body: JsonObject): Envelope<User>
+
+    @GET("home") suspend fun home(): Home
+    @GET("dailies") suspend fun dailies(): Envelope<List<Daily>>
+    @POST("dailies") suspend fun createDaily(@Body body: JsonObject): Envelope<Daily>
+    @PATCH("dailies/{id}") suspend fun updateDaily(@Path("id") id: Int, @Body body: JsonObject): Envelope<Daily>
+    @POST("dailies/{id}/books") suspend fun addBooks(@Path("id") id: Int, @Body body: JsonObject): Ok
+
+    @GET("dashboard") suspend fun dashboard(): Dashboard
+    @GET("reports/daily") suspend fun dailyReport(@Query("date") date: String): DailyReport
+    @GET("dailies/pending") suspend fun pendingDailies(): Envelope<List<Daily>>
+    @POST("dailies/{id}/{action}") suspend fun review(@Path("id") id: Int, @Path("action") action: String): Envelope<Daily>
+    @GET("live-map") suspend fun liveMap(): LiveMap
+    @GET("live-map/trail/{id}") suspend fun trail(@Path("id") userId: Int): Trail
+
+    @GET("location") suspend fun location(): LocationState
+    @PUT("location/sharing") suspend fun setSharing(@Body body: JsonObject): LocationState
+    @POST("location/pings") suspend fun pings(@Body body: JsonObject): Ok
+}
+
+class ApiClient(private val tokens: TokenStore) {
+    /** Called (off the main thread) on 401 so the session can drop a revoked token. */
+    var onUnauthorized: (() -> Unit)? = null
+
+    private val auth = Interceptor { chain ->
+        val request = chain.request().newBuilder()
+            .header("Accept", "application/json")
+            .apply { tokens.token?.let { header("Authorization", "Bearer $it") } }
+            .build()
+        val response = chain.proceed(request)
+        if (response.code == 401 && !request.url.encodedPath.endsWith("auth/login")) onUnauthorized?.invoke()
+        response
+    }
+
+    private val api: FactsApi = Retrofit.Builder()
+        .baseUrl("${BuildConfig.API_BASE_URL}/api/v1/")
+        .client(
+            OkHttpClient.Builder()
+                .addInterceptor(auth)
+                .callTimeout(30, TimeUnit.SECONDS)
+                .build()
+        )
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
+        .create(FactsApi::class.java)
+
+    /** Every request goes through here so screens only ever see [ApiException] with a user-facing message. */
+    suspend fun <T> call(block: suspend FactsApi.() -> T): T = try {
+        api.block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: HttpException) {
+        throw ApiException(e.code(), message(e.response()?.errorBody()?.string().orEmpty(), e.code()))
+    } catch (e: IOException) {
+        throw ApiException(0, "Can't reach the server. Check your connection and try again.")
+    } catch (e: Exception) {
+        throw ApiException(0, "Unexpected response from the server.")
+    }
+
+    companion object {
+        val json = Json {
+            ignoreUnknownKeys = true
+            explicitNulls = false
+        }
+
+        @Serializable
+        private class ErrorBody(val message: String? = null, val errors: Map<String, List<String>>? = null)
+
+        /** Laravel sends `{message, errors: {field: [..]}}`; the first field error is the most useful line. */
+        fun message(body: String, status: Int): String {
+            val parsed = runCatching { json.decodeFromString<ErrorBody>(body) }.getOrNull()
+            parsed?.errors?.values?.firstOrNull()?.firstOrNull()?.let { return it }
+            parsed?.message?.takeIf { it.isNotEmpty() }?.let { return it }
+            return if (status == 429) "Too many attempts. Try again in a minute." else "Something went wrong ($status)."
+        }
+    }
+}

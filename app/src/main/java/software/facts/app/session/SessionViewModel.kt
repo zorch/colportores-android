@@ -1,0 +1,87 @@
+package software.facts.app.session
+
+import android.os.Build
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import software.facts.app.AppContainer
+import software.facts.app.core.ApiException
+import software.facts.app.core.Program
+import software.facts.app.core.User
+
+sealed interface SessionState {
+    data object Loading : SessionState
+    data object SignedOut : SessionState
+    /** A token is saved but the server couldn't be reached: stay signed in and offer a retry. */
+    data class Unreachable(val message: String) : SessionState
+    data class SignedIn(val user: User) : SessionState
+}
+
+class SessionViewModel(private val container: AppContainer) : ViewModel() {
+    private val _state = MutableStateFlow<SessionState>(SessionState.Loading)
+    val state: StateFlow<SessionState> = _state
+
+    private val api get() = container.api
+
+    init {
+        api.onUnauthorized = ::clear
+        restore()
+    }
+
+    /** Restores the saved token on launch. Offline keeps the user signed in: only a 401 signs out. */
+    fun restore() {
+        if (container.tokens.token == null) {
+            _state.value = SessionState.SignedOut
+            return
+        }
+        _state.value = SessionState.Loading
+        viewModelScope.launch {
+            try {
+                _state.value = SessionState.SignedIn(api.call { me() }.data)
+            } catch (e: ApiException) {
+                if (e.status != 401) _state.value = SessionState.Unreachable(e.message)
+            }
+        }
+    }
+
+    suspend fun signIn(email: String, password: String) {
+        val response = api.call {
+            login(buildJsonObject {
+                put("email", email)
+                put("password", password)
+                put("device_name", "${Build.MANUFACTURER} ${Build.MODEL}")
+            })
+        }
+        container.tokens.token = response.token
+        _state.value = SessionState.SignedIn(response.user)
+    }
+
+    suspend fun switchProgram(program: Program) {
+        _state.value = SessionState.SignedIn(api.call { switchProgram(buildJsonObject { put("program_id", program.id) }) }.data)
+    }
+
+    suspend fun updateProfile(name: String, lastname: String, phone: String, address: String) {
+        val body = buildJsonObject {
+            put("name", name)
+            put("lastname", lastname)
+            put("phone", phone)
+            put("address", address)
+        }
+        _state.value = SessionState.SignedIn(api.call { updateMe(body) }.data)
+    }
+
+    suspend fun signOut() {
+        runCatching { api.call { logout() } }
+        clear()
+    }
+
+    /** Drops the session without calling the API (scripted debug launches start clean). */
+    fun clear() {
+        container.tokens.token = null
+        _state.value = SessionState.SignedOut
+    }
+}

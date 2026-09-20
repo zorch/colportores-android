@@ -1,0 +1,111 @@
+package software.facts.app
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import software.facts.app.core.Role
+import software.facts.app.core.User
+import software.facts.app.feature.account.AccountScreen
+import software.facts.app.session.SessionViewModel
+import software.facts.app.ui.Screen
+
+private class Tab(val route: String, val label: String, val icon: ImageVector)
+
+private val studentTabs = listOf(
+    Tab("today", "Today", Icons.Default.WbSunny),
+    Tab("my-reports", "My reports", Icons.Default.Description),
+    Tab("location", "Location", Icons.Default.MyLocation),
+)
+
+private val managerTabs = listOf(
+    Tab("dashboard", "Dashboard", Icons.Default.BarChart),
+    Tab("daily-report", "Reports", Icons.Default.Description),
+    Tab("live-map", "Live map", Icons.Default.Map),
+)
+
+private val accountTab = Tab("account", "Account", Icons.Default.AccountCircle)
+
+@Composable
+fun MainTabs(user: User, session: SessionViewModel, initialTab: Int) {
+    val tabs = (if (user.role.managesProgram) managerTabs else studentTabs) + accountTab
+    val nav = rememberNavController()
+    val current by nav.currentBackStackEntryAsState()
+    // Pushed screens are named "<tab>/<screen>", so their tab stays highlighted.
+    val currentTab = current?.destination?.route?.substringBefore('/')
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                tabs.forEach { tab ->
+                    NavigationBarItem(
+                        selected = currentTab == tab.route,
+                        onClick = { nav.switchTab(tab.route) },
+                        icon = { Icon(tab.icon, contentDescription = null) },
+                        label = { Text(tab.label) },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(
+            nav,
+            startDestination = tabs[initialTab.coerceIn(tabs.indices)].route,
+            // Each screen draws its own top bar; only the bottom bar is accounted for here.
+            modifier = PaddingValues(bottom = padding.calculateBottomPadding()).let { Modifier.padding(it).consumeWindowInsets(it) },
+        ) {
+            if (user.role.managesProgram) managerScreens(user.role == Role.DIRECTOR, nav) else studentScreens(nav)
+            composable(accountTab.route) { AccountScreen(user, session) }
+        }
+    }
+}
+
+private fun NavHostController.switchTab(route: String) = navigate(route) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
+}
+
+private fun NavGraphBuilder.studentScreens(nav: NavHostController) {
+    composable("today") { Placeholder("Today") }
+    composable("my-reports") { Placeholder("My reports") }
+    composable("location") { Placeholder("Location") }
+}
+
+private fun NavGraphBuilder.managerScreens(isDirector: Boolean, nav: NavHostController) {
+    composable("dashboard") { Placeholder("Dashboard") }
+    composable("daily-report") { Placeholder("Daily report") }
+    composable("live-map") { Placeholder("Live map") }
+}
+
+@Composable
+private fun Placeholder(title: String) {
+    Screen(title) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text("Coming in the next milestone") }
+    }
+}
