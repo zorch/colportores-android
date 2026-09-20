@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -81,16 +82,27 @@ fun LiveMapScreen() {
             val widthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
             val heightPx = with(LocalDensity.current) { maxHeight.roundToPx() }
 
+            val edge = with(LocalDensity.current) { 48.dp.roundToPx() }
+
             // Only once: later refreshes must not undo the user's panning.
             LaunchedEffect(state.loaded) {
                 val bounds = LiveMapViewModel.frame(state.located.map { LatLng(it.lat!!, it.lng!!) })
-                if (state.loaded && bounds != null) camera.move(CameraUpdateFactory.newLatLngBounds(bounds, widthPx, heightPx, 0))
+                if (state.loaded && bounds != null) camera.move(CameraUpdateFactory.newLatLngBounds(bounds, widthPx, heightPx, edge))
+            }
+
+            // The sheet covers the lower part of the map: bring the selected person and their route into what is left.
+            val selected = state.selected
+            LaunchedEffect(selected?.id, state.trail) {
+                if (selected?.lat == null || selected.lng == null) return@LaunchedEffect
+                val bounds = LiveMapViewModel.frame(state.trail + LatLng(selected.lat, selected.lng)) ?: return@LaunchedEffect
+                camera.animate(CameraUpdateFactory.newLatLngBounds(bounds, edge))
             }
 
             GoogleMap(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = camera,
                 uiSettings = MapUiSettings(mapToolbarEnabled = false),
+                contentPadding = PaddingValues(bottom = if (selected != null) SHEET_HEIGHT else 0.dp),
             ) {
                 state.located.forEach { person ->
                     MarkerComposable(
@@ -126,9 +138,13 @@ fun LiveMapScreen() {
     }
 
     state.selected?.let { person ->
-        ModalBottomSheet(onDismissRequest = { model.select(null) }) { MemberSheet(person) }
+        // No scrim: the map behind the sheet is the point of this screen.
+        ModalBottomSheet(onDismissRequest = { model.select(null) }, scrimColor = Color.Transparent) { MemberSheet(person) }
     }
 }
+
+/** Roughly what [MemberSheet] covers, so the map can keep its subject above it. */
+private val SHEET_HEIGHT = 260.dp
 
 @Composable
 private fun PersonPin(live: Boolean) {
