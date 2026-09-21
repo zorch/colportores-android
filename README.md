@@ -74,6 +74,19 @@ keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2
 ```
 Without `keystore.properties` the release artifacts are built unsigned.
 
+## Verifying against the demo seeder
+
+Handy while developing (nothing here touches real data):
+
+```bash
+adb shell cmd uimode night yes              # dark mode
+adb shell settings put system font_scale 1.5
+adb shell cmd connectivity airplane-mode enable   # offline: the GPS queue grows, the screen shows the count
+adb emu geo fix <lng> <lat>                 # a GPS fix; ~20 s apart is what the app keeps
+```
+A scripted launch always signs in from scratch, so use plain `am start -n software.facts.app/.MainActivity` when you
+want to keep the session (for example to read the queue while offline).
+
 ## Layout
 
 ```
@@ -104,6 +117,8 @@ Design notes worth knowing before changing things:
 - Manage forms all go through `SubmitForm` (iOS: `FormSubmitter`): Save disabled while saving or invalid → the server's
   message on failure → close and reload the originating list on success. Scholarship numbers are **display only**: they
   come from the server's `ScholarshipCalculator`; never recompute them in the app.
+- Verified in dark mode and at a 1.5x font scale; the live map loads `res/raw/map_style_dark.json` at night and
+  `StatusColors` lightens its tones there. Tab labels stay on one line so a long word does not break mid-word.
 - English and Spanish, following the phone's language (Android 13+ also offers a per-app picker, via
   `res/xml/locales_config.xml`). No literal strings in composables: every word lives in `values/strings.xml` and
   `values-es/strings.xml`, and `StringsTest` fails the build if a string is missing from one file or loses an argument.
