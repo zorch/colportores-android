@@ -73,7 +73,7 @@ fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: Str
             Section(footer = stringResource(R.string.budgets_bank_entries_and_final_reports)) {
                 ActionRow(stringResource(R.string.open_facts_on_the_web)) { uriHandler.openUri("https://facts.software") }
                 RowDivider()
-                ActionRow(stringResource(R.string.terms_privacy)) { uriHandler.openUri("https://facts.software/terminos") }
+                ActionRow(stringResource(R.string.privacy_policy)) { uriHandler.openUri("https://facts.software/privacy") }
             }
 
             Section {
