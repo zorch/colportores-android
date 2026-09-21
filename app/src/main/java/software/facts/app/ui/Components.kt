@@ -1,5 +1,7 @@
 package software.facts.app.ui
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +59,7 @@ fun Screen(
                 title = { Text(title) },
                 navigationIcon = {
                     if (onBack != null) {
-                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back)) }
                     }
                 },
                 actions = actions,
@@ -175,7 +177,7 @@ fun StatusBadge(status: DailyStatus) {
         DailyStatus.DENIED -> StatusColors.denied
     }
     Text(
-        status.label,
+        stringResource(status.labelRes),
         Modifier.background(color.copy(alpha = 0.15f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp),
         color = color,
         style = MaterialTheme.typography.labelSmall,
@@ -202,7 +204,7 @@ fun DailyRow(daily: Daily, modifier: Modifier = Modifier, verticalPadding: Dp = 
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(Format.day(daily.date), fontWeight = FontWeight.Medium)
             Text(
-                daily.leader?.let { "Van: ${it.name}" } ?: "No leader assigned",
+                daily.leader?.let { stringResource(R.string.van_2, it.name) } ?: stringResource(R.string.no_leader_assigned),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

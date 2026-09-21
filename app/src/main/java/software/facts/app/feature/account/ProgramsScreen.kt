@@ -1,5 +1,7 @@
 package software.facts.app.feature.account
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -27,6 +29,7 @@ import software.facts.app.ui.RowDivider
 import software.facts.app.ui.Screen
 import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
+import software.facts.app.ui.displayTitle
 
 /** Everything in the app is scoped to the current program: picking another one rebuilds every screen. */
 @Composable
@@ -35,7 +38,7 @@ fun ProgramsScreen(currentId: Int?, session: SessionViewModel, onBack: () -> Uni
     var switching by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    Screen("Programs", onBack = onBack) { padding ->
+    Screen(stringResource(R.string.programs), onBack = onBack) { padding ->
         Loadable("programs", { programs().data }, Modifier.padding(padding)) { programs, _ ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 Section {
@@ -54,13 +57,13 @@ fun ProgramsScreen(currentId: Int?, session: SessionViewModel, onBack: () -> Uni
                             }
                         }) {
                             Column(Modifier.weight(1f)) {
-                                Text(program.title)
+                                Text(program.displayTitle())
                                 if (program.isFinished) {
-                                    Text("Finished", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.finished), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             if (program.id == currentId) {
-                                Icon(Icons.Default.Check, contentDescription = "Current program", tint = MaterialTheme.colorScheme.primary)
+                                Icon(Icons.Default.Check, contentDescription = stringResource(R.string.current_program), tint = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }

@@ -1,7 +1,6 @@
 package software.facts.app.core
 
 import java.text.NumberFormat
-import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -16,27 +15,12 @@ object Format {
 
     fun date(apiDay: String): LocalDate? = runCatching { LocalDate.parse(apiDay) }.getOrNull()
 
-    private val dayFormat = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
-    private val shortDayFormat = DateTimeFormatter.ofPattern("MMM d", Locale.US)
+    private val dayFormat get() = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+    private val shortDayFormat get() = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
 
     fun day(apiDay: String): String = date(apiDay)?.format(dayFormat) ?: apiDay
 
     fun shortDay(apiDay: String): String = date(apiDay)?.format(shortDayFormat) ?: apiDay
 
-    fun relative(iso: String?): String? {
-        val instant = runCatching { OffsetDateTime.parse(iso).toInstant() }.getOrNull() ?: return null
-        return relative(instant)
-    }
-
-    fun relative(instant: Instant, now: Instant = Instant.now()): String {
-        val seconds = Duration.between(instant, now).seconds
-        return when {
-            seconds < 60 -> "just now"
-            seconds < 3600 -> plural(seconds / 60, "minute")
-            seconds < 86_400 -> plural(seconds / 3600, "hour")
-            else -> plural(seconds / 86_400, "day")
-        }
-    }
-
-    private fun plural(n: Long, unit: String) = "$n $unit${if (n == 1L) "" else "s"} ago"
+    fun instant(iso: String?): Instant? = runCatching { OffsetDateTime.parse(iso).toInstant() }.getOrNull()
 }

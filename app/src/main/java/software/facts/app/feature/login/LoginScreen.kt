@@ -1,5 +1,7 @@
 package software.facts.app.feature.login
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,15 +96,15 @@ fun LoginScreen(session: SessionViewModel, script: ScriptedLaunch) {
     ) {
         Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("FACTS", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-            Text("Canvassing programs", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.facts), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.canvassing_programs), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("Email") },
+                label = { Text(stringResource(R.string.email)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
@@ -115,7 +117,7 @@ fun LoginScreen(session: SessionViewModel, script: ScriptedLaunch) {
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
+                label = { Text(stringResource(R.string.password)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
@@ -131,13 +133,13 @@ fun LoginScreen(session: SessionViewModel, script: ScriptedLaunch) {
             enabled = !working && email.isNotBlank() && password.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
-            if (working) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp) else Text("Sign in")
+            if (working) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.sign_in))
         }
 
-        TextButton(onClick = { resetting = true }) { Text("Forgot password?") }
+        TextButton(onClick = { resetting = true }) { Text(stringResource(R.string.forgot_password)) }
 
         Text(
-            "Accounts are created by invitation from your program director.",
+            stringResource(R.string.accounts_are_created_by_invitation_from),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -156,7 +158,7 @@ fun LoginScreen(session: SessionViewModel, script: ScriptedLaunch) {
             }
         }
     }
-    MessageDialog("Check your email", resetMessage) { resetMessage = null }
+    MessageDialog(stringResource(R.string.check_your_email), resetMessage) { resetMessage = null }
 }
 
 /** Asks for the email and lets the server answer: it never reveals whether the account exists. */
@@ -165,14 +167,14 @@ private fun ResetPasswordDialog(initialEmail: String, onDismiss: () -> Unit, onS
     var email by remember { mutableStateOf(initialEmail) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reset your password") },
+        title = { Text(stringResource(R.string.reset_your_password)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("We'll email you a link to choose a new password on the FACTS website.")
+                Text(stringResource(R.string.well_email_you_a_link_to))
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email") },
+                    label = { Text(stringResource(R.string.email)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
@@ -183,8 +185,8 @@ private fun ResetPasswordDialog(initialEmail: String, onDismiss: () -> Unit, onS
                 )
             }
         },
-        confirmButton = { TextButton(enabled = "@" in email, onClick = { onSend(email.trim()) }) { Text("Send link") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(enabled = "@" in email, onClick = { onSend(email.trim()) }) { Text(stringResource(R.string.send_link)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

@@ -1,5 +1,7 @@
 package software.facts.app.feature.account
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,9 +57,9 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-private val dayTitle = DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.US)
-private val clock = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
-private val shortDay = DateTimeFormatter.ofPattern("MMM d", Locale.US)
+private val dayTitle get() = DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.getDefault())
+private val clock get() = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+private val shortDay get() = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
 
 /** "9:00 AM – 10:30 AM", with the end date only when the event spills into another day. */
 internal fun timeRange(start: LocalDateTime, end: LocalDateTime): String {
@@ -75,13 +77,13 @@ fun CalendarScreen(canInvite: Boolean, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     Screen(
-        "Calendar",
+        stringResource(R.string.calendar),
         onBack = onBack,
-        actions = { IconButton(onClick = { adding = true }) { Icon(Icons.Default.Add, contentDescription = "New event") } },
+        actions = { IconButton(onClick = { adding = true }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_event)) } },
     ) { padding ->
         Loadable("calendar", { calendar().events }, Modifier.padding(padding)) { events, reload ->
             if (events.isEmpty()) {
-                EmptyState(Icons.Default.CalendarMonth, "Nothing scheduled", "Events for the next 60 days show up here.")
+                EmptyState(Icons.Default.CalendarMonth, stringResource(R.string.nothing_scheduled), stringResource(R.string.events_for_the_next_60_days))
             } else {
                 val days = events.groupBy { it.startsAt?.toLocalDate() ?: LocalDate.now() }.toSortedMap()
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
@@ -104,12 +106,12 @@ fun CalendarScreen(canInvite: Boolean, onBack: () -> Unit) {
                                     }
                                     if (event.mine) {
                                         IconButton(onClick = { deleting = event }) {
-                                            Icon(Icons.Default.Delete, contentDescription = "Delete ${event.title}", tint = MaterialTheme.colorScheme.error)
+                                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete, event.title), tint = MaterialTheme.colorScheme.error)
                                         }
                                     } else {
                                         Icon(
                                             Icons.Default.Group,
-                                            contentDescription = "Added by someone else",
+                                            contentDescription = stringResource(R.string.added_by_someone_else),
                                             Modifier.padding(end = 12.dp).size(18.dp),
                                             tint = MaterialTheme.colorScheme.outline,
                                         )
@@ -130,9 +132,9 @@ fun CalendarScreen(canInvite: Boolean, onBack: () -> Unit) {
 
             deleting?.let { event ->
                 ConfirmDialog(
-                    title = "Delete “${event.title}”?",
-                    text = "It is also removed from the calendar of everyone you added.".takeIf { canInvite },
-                    confirm = "Delete",
+                    title = stringResource(R.string.delete_2, event.title),
+                    text = stringResource(R.string.it_is_also_removed_from_the).takeIf { canInvite },
+                    confirm = stringResource(R.string.delete_3),
                     onDismiss = { deleting = null },
                     onConfirm = {
                         deleting = null
@@ -150,7 +152,7 @@ fun CalendarScreen(canInvite: Boolean, onBack: () -> Unit) {
         }
     }
 
-    MessageDialog("Couldn't delete the event", error) { error = null }
+    MessageDialog(stringResource(R.string.couldnt_delete_the_event), error) { error = null }
 }
 
 @Composable
@@ -170,7 +172,7 @@ private fun NewEventForm(canInvite: Boolean, onClose: (saved: Boolean) -> Unit) 
     }
 
     SubmitForm(
-        title = "New event",
+        title = stringResource(R.string.new_event),
         canSave = title.isNotBlank() && end.isAfter(start),
         onClose = onClose,
         save = {
@@ -182,24 +184,24 @@ private fun NewEventForm(canInvite: Boolean, onClose: (saved: Boolean) -> Unit) 
             })
         },
     ) {
-        Column(Modifier.padding(top = 8.dp)) { FormField("Title", title, { title = it }, imeAction = ImeAction.Done) }
-        Section("Starts") {
-            DateRow("Date", start.toLocalDate(), allowFuture = true) { moveStart(LocalDateTime.of(it, start.toLocalTime())) }
+        Column(Modifier.padding(top = 8.dp)) { FormField(stringResource(R.string.title), title, { title = it }, imeAction = ImeAction.Done) }
+        Section(stringResource(R.string.starts)) {
+            DateRow(stringResource(R.string.date), start.toLocalDate(), allowFuture = true) { moveStart(LocalDateTime.of(it, start.toLocalTime())) }
             RowDivider()
-            TimeRow("Time", start.toLocalTime()) { moveStart(LocalDateTime.of(start.toLocalDate(), it)) }
+            TimeRow(stringResource(R.string.time), start.toLocalTime()) { moveStart(LocalDateTime.of(start.toLocalDate(), it)) }
         }
-        Section("Ends", footer = "The end has to be after the start.".takeIf { !end.isAfter(start) }) {
-            DateRow("Date", end.toLocalDate(), allowFuture = true) { end = LocalDateTime.of(it, end.toLocalTime()) }
+        Section(stringResource(R.string.ends), footer = stringResource(R.string.the_end_has_to_be_after).takeIf { !end.isAfter(start) }) {
+            DateRow(stringResource(R.string.date), end.toLocalDate(), allowFuture = true) { end = LocalDateTime.of(it, end.toLocalTime()) }
             RowDivider()
-            TimeRow("Time", end.toLocalTime()) { end = LocalDateTime.of(end.toLocalDate(), it) }
+            TimeRow(stringResource(R.string.time), end.toLocalTime()) { end = LocalDateTime.of(end.toLocalDate(), it) }
         }
         if (canInvite && members.isNotEmpty()) {
             PeoplePicker(
-                "Also add to the calendar of",
+                stringResource(R.string.also_add_to_the_calendar_of),
                 members.map { it.id to it.name },
                 invited,
-                allLabel = "Everyone in the program",
-                noneLabel = "Only me",
+                allLabel = stringResource(R.string.everyone_in_the_program),
+                noneLabel = stringResource(R.string.only_me),
             )
         }
     }

@@ -81,8 +81,8 @@ class LocationService : Service() {
 
     private fun notification(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Location sharing", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown the whole time FACTS is sharing your location"
+            NotificationChannel(CHANNEL, getString(R.string.channel_location), NotificationManager.IMPORTANCE_LOW).apply {
+                description = getString(R.string.channel_location_description)
             }
         )
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
@@ -91,12 +91,12 @@ class LocationService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_location)
-            .setContentTitle("FACTS is sharing your location")
-            .setContentText("Your program's leaders can see you on the live map.")
+            .setContentTitle(getString(R.string.sharing_notification_title))
+            .setContentText(getString(R.string.sharing_notification_text))
             .setOngoing(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(open)
-            .addAction(0, "Stop", stop)
+            .addAction(0, getString(R.string.stop), stop)
             .build()
     }
 

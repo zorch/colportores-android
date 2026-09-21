@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -54,6 +56,8 @@ import software.facts.app.ui.Screen
 import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
 import software.facts.app.ui.SubmitForm
+import software.facts.app.ui.roleLabel
+import software.facts.app.ui.relativeTime
 
 /**
  * [changed] turns true when the detail screen removed or promoted someone; the list reloads and
@@ -65,9 +69,9 @@ fun MembersScreen(changed: Boolean, onReloaded: () -> Unit, onOpen: (Member) -> 
     var search by rememberSaveable { mutableStateOf("") }
 
     Screen(
-        "Members",
+        stringResource(R.string.members_2),
         onBack = onBack,
-        actions = { IconButton(onClick = { adding = true }) { Icon(Icons.Default.PersonAdd, contentDescription = "Add people") } },
+        actions = { IconButton(onClick = { adding = true }) { Icon(Icons.Default.PersonAdd, contentDescription = stringResource(R.string.add_people)) } },
     ) { padding ->
         Loadable("members", { members().members }, Modifier.padding(padding)) { members, reload ->
             LaunchedEffect(changed) {
@@ -78,11 +82,11 @@ fun MembersScreen(changed: Boolean, onReloaded: () -> Unit, onOpen: (Member) -> 
             }
 
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-                SearchField(search, { search = it }, "Search members")
-                listOf("director", "leader", "student").forEach { role ->
+                SearchField(search, { search = it }, stringResource(R.string.search_members))
+                listOf("director" to R.string.directors_count, "leader" to R.string.leaders_count, "student" to R.string.students_count).forEach { (role, heading) ->
                     val group = members.filter { it.role == role && matches(search, it.name, it.email) }
                     if (group.isNotEmpty()) {
-                        Section("${role.replaceFirstChar { it.uppercase() }}s · ${group.size}") {
+                        Section(stringResource(heading, group.size)) {
                             group.forEachIndexed { index, member ->
                                 if (index > 0) RowDivider()
                                 MemberRow(member) { onOpen(member) }
@@ -114,7 +118,7 @@ private fun MemberRow(member: Member, trailing: @Composable () -> Unit = {}, onC
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(Format.money(total))
                 Text(
-                    "${member.reports ?: 0} reports",
+                    stringResource(R.string.reports_2, member.reports ?: 0),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -138,7 +142,7 @@ private fun AddPeopleForm(onClose: (saved: Boolean) -> Unit) {
     }
 
     SubmitForm(
-        title = if (selected.isEmpty()) "Add people" else "Add ${selected.size}",
+        title = if (selected.isEmpty()) stringResource(R.string.add_people) else stringResource(R.string.add, selected.size),
         canSave = selected.isNotEmpty(),
         onClose = onClose,
         save = { addMembers(buildJsonObject { putJsonArray("user_ids") { selected.forEach { add(it) } } }) },
@@ -148,8 +152,8 @@ private fun AddPeopleForm(onClose: (saved: Boolean) -> Unit) {
             candidates == null -> Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             candidates.isEmpty() -> EmptyMessage(
                 Icons.Default.CheckCircle,
-                "Everyone is in",
-                "All the people in your conference already belong to this program. Invite someone new from Invitations.",
+                stringResource(R.string.everyone_is_in),
+                stringResource(R.string.all_the_people_in_your_conference),
             )
             else -> Section {
                 candidates.forEachIndexed { index, person ->
@@ -158,10 +162,10 @@ private fun AddPeopleForm(onClose: (saved: Boolean) -> Unit) {
                     MemberRow(
                         person,
                         trailing = {
-                            Text(person.roleLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(roleLabel(person.role), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Icon(
                                 if (isSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                                contentDescription = if (isSelected) "Selected" else "Not selected",
+                                contentDescription = if (isSelected) stringResource(R.string.selected) else stringResource(R.string.not_selected),
                                 tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                             )
                         },
@@ -177,7 +181,8 @@ fun MemberDetailScreen(memberId: Int, isDirector: Boolean, onChanged: () -> Unit
     val api = LocalContainer.current.api
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var title by remember { mutableStateOf("Member") }
+    val untitled = stringResource(R.string.member)
+    var title by remember { mutableStateOf(untitled) }
     var confirmingRemoval by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -204,31 +209,31 @@ fun MemberDetailScreen(memberId: Int, isDirector: Boolean, onChanged: () -> Unit
 
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                 Section {
-                    LabeledRow("Role", member.roleLabel)
+                    LabeledRow(stringResource(R.string.role), roleLabel(member.role))
                     RowDivider()
-                    LabeledRow("Email", member.email)
+                    LabeledRow(stringResource(R.string.email), member.email)
                     val phone = member.phone.orEmpty()
                     if (phone.isNotEmpty()) {
                         RowDivider()
                         // ACTION_DIAL opens the dialer with the number filled in: no CALL_PHONE permission needed.
-                        LabeledRow("Phone", phone) {
+                        LabeledRow(stringResource(R.string.phone), phone) {
                             val number = phone.filter { it.isDigit() || it == '+' }
                             context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
                         }
                     }
                     RowDivider()
-                    LabeledRow("Donations", Format.money(member.total ?: 0.0))
+                    LabeledRow(stringResource(R.string.donations), Format.money(member.total ?: 0.0))
                     RowDivider()
                     LabeledRow(
-                        "Location",
-                        if (member.sharing) "Sharing · ${Format.relative(member.lastSeenAt) ?: "no fix yet"}" else "Not sharing",
+                        stringResource(R.string.location),
+                        if (member.sharing) stringResource(R.string.sharing, relativeTime(member.lastSeenAt) ?: stringResource(R.string.no_fix_yet)) else stringResource(R.string.not_sharing),
                     )
                 }
 
-                detail.scholarship?.let { pay -> Section("Scholarship") { PayBreakdown(pay) } }
+                detail.scholarship?.let { pay -> Section(stringResource(R.string.scholarship)) { PayBreakdown(pay) } }
 
                 if (detail.dailies.isNotEmpty()) {
-                    Section("Recent reports") {
+                    Section(stringResource(R.string.recent_reports)) {
                         detail.dailies.forEachIndexed { index, daily ->
                             if (index > 0) RowDivider()
                             DailyRow(daily)
@@ -238,10 +243,10 @@ fun MemberDetailScreen(memberId: Int, isDirector: Boolean, onChanged: () -> Unit
 
                 Section {
                     if (isDirector && member.isStudent) {
-                        ActionRow("Promote to leader", enabled = !working) { act(then = reload) { api.call { promoteMember(memberId) } } }
+                        ActionRow(stringResource(R.string.promote_to_leader), enabled = !working) { act(then = reload) { api.call { promoteMember(memberId) } } }
                         RowDivider()
                     }
-                    ActionRow("Remove from program", enabled = !working, color = MaterialTheme.colorScheme.error) { confirmingRemoval = true }
+                    ActionRow(stringResource(R.string.remove_from_program), enabled = !working, color = MaterialTheme.colorScheme.error) { confirmingRemoval = true }
                 }
                 ErrorText(error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             }
@@ -251,15 +256,15 @@ fun MemberDetailScreen(memberId: Int, isDirector: Boolean, onChanged: () -> Unit
     if (confirmingRemoval) {
         AlertDialog(
             onDismissRequest = { confirmingRemoval = false },
-            title = { Text("Remove $title from this program?") },
-            text = { Text("Their reports stay in the program. They keep their FACTS account and can be added again.") },
+            title = { Text(stringResource(R.string.remove_from_this_program, title)) },
+            text = { Text(stringResource(R.string.their_reports_stay_in_the_program)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmingRemoval = false
                     act(then = onBack) { api.call { removeMember(memberId) } }
-                }) { Text("Remove", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmingRemoval = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmingRemoval = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

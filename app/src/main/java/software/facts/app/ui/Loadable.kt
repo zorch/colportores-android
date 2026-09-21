@@ -1,5 +1,7 @@
 package software.facts.app.ui
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,8 +82,8 @@ fun <T> Loadable(
 
     when (val current = state) {
         LoadState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        is LoadState.Failed -> EmptyState(Icons.Default.WifiOff, "Couldn't load", current.message, modifier) {
-            Button(onClick = model::reload) { Text("Try again") }
+        is LoadState.Failed -> EmptyState(Icons.Default.WifiOff, stringResource(R.string.couldnt_load), current.message, modifier) {
+            Button(onClick = model::reload) { Text(stringResource(R.string.try_again)) }
         }
         is LoadState.Ready -> PullToRefreshBox(current.refreshing, onRefresh = model::reload, modifier = modifier.fillMaxSize()) {
             content(current.value, model::reload)

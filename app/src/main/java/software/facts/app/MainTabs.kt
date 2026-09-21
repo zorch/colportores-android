@@ -1,5 +1,6 @@
 package software.facts.app
 
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -77,23 +78,24 @@ import software.facts.app.feature.today.TodayScreen
 import software.facts.app.push.DeepLink
 import software.facts.app.ui.LocalContainer
 import software.facts.app.session.SessionViewModel
+import androidx.annotation.StringRes
 
-private class Tab(val route: String, val label: String, val icon: ImageVector)
+private class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector)
 
 private val studentTabs = listOf(
-    Tab("today", "Today", Icons.Default.WbSunny),
-    Tab("my-reports", "My reports", Icons.Default.Description),
-    Tab("location", "Location", Icons.Default.MyLocation),
+    Tab("today", R.string.today, Icons.Default.WbSunny),
+    Tab("my-reports", R.string.my_reports, Icons.Default.Description),
+    Tab("location", R.string.location, Icons.Default.MyLocation),
 )
 
 private val managerTabs = listOf(
-    Tab("dashboard", "Dashboard", Icons.Default.BarChart),
-    Tab("daily-report", "Reports", Icons.Default.Description),
-    Tab("live-map", "Live map", Icons.Default.Map),
-    Tab("manage", "Manage", Icons.Default.GridView),
+    Tab("dashboard", R.string.dashboard, Icons.Default.BarChart),
+    Tab("daily-report", R.string.reports, Icons.Default.Description),
+    Tab("live-map", R.string.live_map, Icons.Default.Map),
+    Tab("manage", R.string.manage, Icons.Default.GridView),
 )
 
-private val accountTab = Tab("account", "Account", Icons.Default.AccountCircle)
+private val accountTab = Tab("account", R.string.account, Icons.Default.AccountCircle)
 
 @Composable
 fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScreen: String? = null) {
@@ -134,7 +136,7 @@ fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScre
                         selected = currentTab == tab.route,
                         onClick = { nav.switchTab(tab.route) },
                         icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(tab.label) },
+                        label = { Text(stringResource(tab.label)) },
                     )
                 }
             }

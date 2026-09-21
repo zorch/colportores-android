@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
@@ -65,7 +67,7 @@ import java.util.Locale
 // Flights, van rentals and online orders are the same screen: list → tap to edit → delete → "+".
 // A PATCH always sends the whole form, like the web.
 
-private val momentFormat = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.US)
+private val momentFormat get() = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.getDefault())
 
 private fun moment(text: String?): LocalDateTime? =
     text?.let { runCatching { LocalDateTime.parse(it, DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")) }.getOrNull() }
@@ -87,33 +89,35 @@ private fun RowScope.TitledRow(title: String, lines: List<String>, amount: Doubl
 
 @Composable
 fun FlightsScreen(onBack: () -> Unit) {
+    val upcoming = stringResource(R.string.upcoming)
+    val done = stringResource(R.string.done)
     CrudScreen(
-        title = "Flights",
+        title = stringResource(R.string.flights),
         loadKey = "flights",
         load = { flights().flights },
         items = { it },
         itemId = Flight::id,
-        describe = { "the flight of ${it.student ?: "an unassigned traveler"}" },
-        empty = EmptyCopy(Icons.Default.Flight, "No flights", "Track who flies in and out, and when to pick them up."),
+        describe = { stringResource(R.string.the_flight_of, it.student ?: stringResource(R.string.an_unassigned_traveler)) },
+        empty = EmptyCopy(Icons.Default.Flight, stringResource(R.string.no_flights), stringResource(R.string.track_who_flies_in_and_out)),
         onBack = onBack,
-        addLabel = "New flight",
+        addLabel = stringResource(R.string.new_flight),
         delete = { deleteFlight(it.id) },
-        groups = { flights -> listOf("Upcoming" to flights.filter { !it.isDone }, "Done" to flights.filter { it.isDone }) },
+        groups = { flights -> listOf(upcoming to flights.filter { !it.isDone }, done to flights.filter { it.isDone }) },
         rowActions = { flight, run ->
             if (!flight.isDone) {
                 IconButton(onClick = { run { finishFlight(flight.id) } }) {
-                    Icon(Icons.Default.Check, contentDescription = "Mark the flight of ${flight.student ?: "this traveler"} as done", tint = StatusColors.accepted)
+                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.mark_the_flight_of_as_done, flight.student ?: stringResource(R.string.this_traveler)), tint = StatusColors.accepted)
                 }
             }
         },
         form = { _, flight, onClose -> FlightForm(flight, onClose) },
     ) { flight ->
         TitledRow(
-            flight.student ?: "No student assigned",
+            flight.student ?: stringResource(R.string.no_student_assigned),
             listOf(
                 listOfNotNull(flight.airline, flight.flightNumber, flight.airport).filter { it.isNotEmpty() }.joinToString(" · "),
-                moment(flight.arrivalConference)?.let { "Arrives ${it.format(momentFormat)}" }.orEmpty(),
-                moment(flight.departureConference)?.let { "Leaves ${it.format(momentFormat)}" }.orEmpty(),
+                moment(flight.arrivalConference)?.let { stringResource(R.string.arrives, it.format(momentFormat)) }.orEmpty(),
+                moment(flight.departureConference)?.let { stringResource(R.string.leaves, it.format(momentFormat)) }.orEmpty(),
             ),
         )
     }
@@ -121,10 +125,10 @@ fun FlightsScreen(onBack: () -> Unit) {
 
 /** API key → label, in travel order. */
 private val legs = listOf(
-    "departure_home" to "Leaves home",
-    "arrival_conference" to "Arrives at the program",
-    "departure_conference" to "Leaves the program",
-    "arrival_home" to "Arrives home",
+    "departure_home" to R.string.leaves_home,
+    "arrival_conference" to R.string.arrives_at_the_program,
+    "departure_conference" to R.string.leaves_the_program,
+    "arrival_home" to R.string.arrives_home,
 )
 
 @Composable
@@ -147,7 +151,7 @@ private fun FlightForm(flight: Flight?, onClose: (saved: Boolean) -> Unit) {
     }
 
     SubmitForm(
-        title = if (flight == null) "New flight" else "Edit flight",
+        title = if (flight == null) stringResource(R.string.new_flight) else stringResource(R.string.edit_flight),
         canSave = airline.isNotBlank() && airport.isNotBlank() && parseAmount(amount) != null,
         onClose = onClose,
         save = {
@@ -164,28 +168,28 @@ private fun FlightForm(flight: Flight?, onClose: (saved: Boolean) -> Unit) {
         },
     ) {
         Section {
-            ChoiceRow("Traveler", studentId, members.map { it.id to it.name }, none = true) { studentId = it }
+            ChoiceRow(stringResource(R.string.traveler), studentId, members.map { it.id to it.name }, none = true) { studentId = it }
         }
-        FormField("Airline", airline, { airline = it }, capitalization = KeyboardCapitalization.Words)
-        FormField("Airport", airport, { airport = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
-        FormField("Flight number", number, { number = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
-        FormField("Cost (USD)", amount, { amount = it }, KeyboardType.Decimal, KeyboardCapitalization.None, ImeAction.Done)
+        FormField(stringResource(R.string.airline), airline, { airline = it }, capitalization = KeyboardCapitalization.Words)
+        FormField(stringResource(R.string.airport), airport, { airport = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
+        FormField(stringResource(R.string.flight_number), number, { number = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
+        FormField(stringResource(R.string.cost_usd), amount, { amount = it }, KeyboardType.Decimal, KeyboardCapitalization.None, ImeAction.Done)
         Section {
             ChoiceRow(
-                "Type", type,
-                listOf("roundtrip" to "Round trip", "oneway" to "One way", "oneway-to-conference" to "One way to the program"),
+                stringResource(R.string.type), type,
+                listOf("roundtrip" to stringResource(R.string.round_trip), "oneway" to stringResource(R.string.one_way), "oneway-to-conference" to stringResource(R.string.one_way_to_the_program)),
             ) { type = it }
         }
-        Section("Schedule") {
+        Section(stringResource(R.string.schedule)) {
             legs.forEachIndexed { index, (key, label) ->
                 if (index > 0) RowDivider()
                 val time = times[key]
-                SwitchRow(label, time != null) { on ->
+                SwitchRow(stringResource(label), time != null) { on ->
                         if (on) times[key] = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS).plusHours(1) else times.remove(key)
                     }
                 if (time != null) {
-                    DateRow("Date", time.toLocalDate(), allowFuture = true) { times[key] = LocalDateTime.of(it, time.toLocalTime()) }
-                    TimeRow("Time", time.toLocalTime()) { times[key] = LocalDateTime.of(time.toLocalDate(), it) }
+                    DateRow(stringResource(R.string.date), time.toLocalDate(), allowFuture = true) { times[key] = LocalDateTime.of(it, time.toLocalTime()) }
+                    TimeRow(stringResource(R.string.time), time.toLocalTime()) { times[key] = LocalDateTime.of(time.toLocalDate(), it) }
                 }
             }
         }
@@ -197,19 +201,19 @@ private fun FlightForm(flight: Flight?, onClose: (saved: Boolean) -> Unit) {
 @Composable
 fun RentalsScreen(onBack: () -> Unit) {
     CrudScreen(
-        title = "Van rentals",
+        title = stringResource(R.string.van_rentals),
         loadKey = "rentals",
         load = { rentals().rentals },
         items = { it },
         itemId = Rental::id,
-        describe = { "the rental to ${it.customer}" },
-        empty = EmptyCopy(Icons.Default.Key, "No rentals", "Vans lent or rented to other departments."),
+        describe = { stringResource(R.string.the_rental_to, it.customer) },
+        empty = EmptyCopy(Icons.Default.Key, stringResource(R.string.no_rentals), stringResource(R.string.vans_lent_or_rented_to_other)),
         onBack = onBack,
-        addLabel = "New rental",
+        addLabel = stringResource(R.string.new_rental),
         delete = { deleteRental(it.id) },
         form = { _, rental, onClose -> RentalForm(rental, onClose) },
     ) { rental ->
-        TitledRow(rental.customer, listOf("${rental.van ?: "Van"} · ${Format.day(rental.fromDate)} → ${Format.day(rental.toDate)}"), rental.amount)
+        TitledRow(rental.customer, listOf("${rental.van ?: stringResource(R.string.van)} · ${Format.day(rental.fromDate)} → ${Format.day(rental.toDate)}"), rental.amount)
     }
 }
 
@@ -228,7 +232,7 @@ private fun RentalForm(rental: Rental?, onClose: (saved: Boolean) -> Unit) {
     var amount by remember { mutableStateOf(plain(rental?.amount ?: 0.0)) }
 
     SubmitForm(
-        title = if (rental == null) "New rental" else "Edit rental",
+        title = if (rental == null) stringResource(R.string.new_rental) else stringResource(R.string.edit_rental),
         canSave = vanId != null && customer.isNotBlank() && location.isNotBlank() && parseAmount(amount) != null,
         onClose = onClose,
         save = {
@@ -246,23 +250,23 @@ private fun RentalForm(rental: Rental?, onClose: (saved: Boolean) -> Unit) {
             if (rental == null) createRental(body) else updateRental(rental.id, body)
         },
     ) {
-        Section(footer = "Add a van first (Manage › Vans).".takeIf { vans?.isEmpty() == true }) {
-            ChoiceRow("Van", vanId, vans.orEmpty().map { it.id to it.name }, placeholder = "Choose…") { vanId = it }
+        Section(footer = stringResource(R.string.add_a_van_first_manage_vans).takeIf { vans?.isEmpty() == true }) {
+            ChoiceRow(stringResource(R.string.van), vanId, vans.orEmpty().map { it.id to it.name }, placeholder = stringResource(R.string.choose)) { vanId = it }
         }
-        FormField("Customer", customer, { customer = it }, capitalization = KeyboardCapitalization.Words)
-        FormField("Department", department, { department = it })
-        FormField("Location", location, { location = it }, capitalization = KeyboardCapitalization.Words)
+        FormField(stringResource(R.string.customer), customer, { customer = it }, capitalization = KeyboardCapitalization.Words)
+        FormField(stringResource(R.string.department), department, { department = it })
+        FormField(stringResource(R.string.location), location, { location = it }, capitalization = KeyboardCapitalization.Words)
         Section {
-            DateRow("From", from, allowFuture = true) {
+            DateRow(stringResource(R.string.from), from, allowFuture = true) {
                 from = it
                 if (to < it) to = it
             }
             RowDivider()
-            DateRow("To", to, allowFuture = true) { to = maxOf(it, from) }
+            DateRow(stringResource(R.string.to), to, allowFuture = true) { to = maxOf(it, from) }
         }
-        FormField("Amount (USD)", amount, { amount = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
-        FormField("Fuel", fuel, { fuel = it })
-        FormField("Notes", notes, { notes = it }, imeAction = ImeAction.Done)
+        FormField(stringResource(R.string.amount_usd), amount, { amount = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
+        FormField(stringResource(R.string.fuel), fuel, { fuel = it })
+        FormField(stringResource(R.string.notes), notes, { notes = it }, imeAction = ImeAction.Done)
     }
 }
 
@@ -271,21 +275,21 @@ private fun RentalForm(rental: Rental?, onClose: (saved: Boolean) -> Unit) {
 @Composable
 fun OnlineOrdersScreen(onBack: () -> Unit) {
     CrudScreen(
-        title = "Online orders",
+        title = stringResource(R.string.online_orders),
         loadKey = "online-orders",
         load = { onlineOrders().orders },
         items = { it },
         itemId = OnlineOrder::id,
-        describe = { "the order of ${it.customer}" },
-        empty = EmptyCopy(Icons.Default.LocalShipping, "No online orders", "Book orders shipped from the conference."),
+        describe = { stringResource(R.string.the_order_of, it.customer) },
+        empty = EmptyCopy(Icons.Default.LocalShipping, stringResource(R.string.no_online_orders), stringResource(R.string.book_orders_shipped_from_the_conference)),
         onBack = onBack,
-        addLabel = "New order",
+        addLabel = stringResource(R.string.new_order),
         delete = { deleteOrder(it.id) },
         form = { _, order, onClose -> OrderForm(order, onClose) },
     ) { order ->
         TitledRow(
             order.customer,
-            listOf(order.books, listOfNotNull(Format.day(order.date), order.trackingNumber?.takeIf { it.isNotBlank() }?.let { "Tracking $it" }).joinToString(" · ")),
+            listOf(order.books, listOfNotNull(Format.day(order.date), order.trackingNumber?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.tracking, it) }).joinToString(" · ")),
             order.amount,
         )
     }
@@ -301,7 +305,7 @@ private fun OrderForm(order: OnlineOrder?, onClose: (saved: Boolean) -> Unit) {
     var tracking by remember { mutableStateOf(order?.trackingNumber.orEmpty()) }
 
     SubmitForm(
-        title = if (order == null) "New order" else "Edit order",
+        title = if (order == null) stringResource(R.string.new_order) else stringResource(R.string.edit_order),
         canSave = customer.isNotBlank() && address.isNotBlank() && books.isNotBlank() && amount.isNotBlank() && parseAmount(amount) != null,
         onClose = onClose,
         save = {
@@ -317,12 +321,12 @@ private fun OrderForm(order: OnlineOrder?, onClose: (saved: Boolean) -> Unit) {
         },
     ) {
         Column(Modifier.padding(top = 8.dp)) {
-            FormField("Customer", customer, { customer = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Shipping address", address, { address = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Books (e.g. 2 GC, 1 SC)", books, { books = it })
-            FormField("Amount (USD)", amount, { amount = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
+            FormField(stringResource(R.string.customer), customer, { customer = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.shipping_address), address, { address = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.books_e_g_2_gc_1), books, { books = it })
+            FormField(stringResource(R.string.amount_usd), amount, { amount = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
         }
-        Section { DateRow("Date", date, allowFuture = true) { date = it } }
-        FormField("Tracking number", tracking, { tracking = it }, capitalization = KeyboardCapitalization.None, imeAction = ImeAction.Done)
+        Section { DateRow(stringResource(R.string.date), date, allowFuture = true) { date = it } }
+        FormField(stringResource(R.string.tracking_number), tracking, { tracking = it }, capitalization = KeyboardCapitalization.None, imeAction = ImeAction.Done)
     }
 }

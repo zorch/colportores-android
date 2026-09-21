@@ -1,5 +1,7 @@
 package software.facts.app.feature.today
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +36,7 @@ import software.facts.app.ui.Screen
 import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
 import software.facts.app.ui.StatTile
+import software.facts.app.ui.displayTitle
 
 /** The student's day: totals so far, today's report, books taken out. */
 @Composable
@@ -41,7 +44,7 @@ fun TodayScreen() {
     var editing by remember { mutableStateOf<DailyFormMode?>(null) }
     var addingBooksTo by remember { mutableStateOf<Daily?>(null) }
 
-    Screen("Today") { padding ->
+    Screen(stringResource(R.string.today)) { padding ->
         Loadable("home", { home() }, Modifier.padding(padding)) { home, reload ->
             Content(home, onEdit = { editing = it }, onAddBooks = { addingBooksTo = it })
 
@@ -68,25 +71,25 @@ private fun Content(home: Home, onEdit: (DailyFormMode) -> Unit, onAddBooks: (Da
     if (program == null || mine == null) {
         EmptyState(
             Icons.Default.Groups,
-            "No program yet",
-            "Your director hasn't assigned you to a program. Pull down to refresh once they do.",
+            stringResource(R.string.no_program_yet),
+            stringResource(R.string.your_director_hasnt_assigned_you_to),
         )
         return
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text(
-            program.title,
+            program.displayTitle(),
             Modifier.padding(start = 20.dp, top = 8.dp),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile("My total", Format.money(mine.total), "${mine.reports} reports", Modifier.weight(1f))
+            StatTile(stringResource(R.string.my_total), Format.money(mine.total), stringResource(R.string.reports_2, mine.reports), Modifier.weight(1f))
             StatTile(
-                "Accepted",
+                stringResource(R.string.accepted),
                 Format.money(mine.acceptedTotal),
-                if (mine.pending > 0) "${mine.pending} awaiting review" else "",
+                if (mine.pending > 0) stringResource(R.string.awaiting_review_2, mine.pending) else "",
                 Modifier.weight(1f),
             )
         }
@@ -96,24 +99,24 @@ private fun Content(home: Home, onEdit: (DailyFormMode) -> Unit, onAddBooks: (Da
             when {
                 program.isFinished -> SectionRow {
                     Icon(Icons.Default.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("This program is finished. Nothing else can be registered.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.this_program_is_finished_nothing_else), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 today != null -> {
                     DailyRow(today)
                     RowDivider()
-                    ActionRow("Edit today's report") { onEdit(DailyFormMode.Edit(today)) }
+                    ActionRow(stringResource(R.string.edit_todays_report)) { onEdit(DailyFormMode.Edit(today)) }
                     RowDivider()
-                    ActionRow("Add books delivered", enabled = home.books.isNotEmpty()) { onAddBooks(today) }
+                    ActionRow(stringResource(R.string.add_books_delivered), enabled = home.books.isNotEmpty()) { onAddBooks(today) }
                 }
                 else -> SectionRow(onClick = { onEdit(DailyFormMode.Create(home.today)) }) {
                     Icon(Icons.Default.AddCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Report today's donations", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.report_todays_donations), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
 
         if (home.events.isNotEmpty()) {
-            Section("Upcoming") {
+            Section(stringResource(R.string.upcoming)) {
                 home.events.forEachIndexed { index, event ->
                     if (index > 0) RowDivider()
                     SectionRow {

@@ -1,5 +1,7 @@
 package software.facts.app.feature.dailyreport
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,7 +48,7 @@ fun PendingReviewScreen(canReview: Boolean, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var working by remember { mutableStateOf<Int?>(null) }
 
-    Screen("Awaiting review", onBack = onBack) { padding ->
+    Screen(stringResource(R.string.awaiting_review), onBack = onBack) { padding ->
         Loadable("pending", { pendingDailies().data }, Modifier.padding(padding)) { dailies, reload ->
             fun review(daily: Daily, action: String) {
                 working = daily.id
@@ -62,7 +64,7 @@ fun PendingReviewScreen(canReview: Boolean, onBack: () -> Unit) {
             }
 
             if (dailies.isEmpty()) {
-                EmptyState(Icons.Default.Verified, "All caught up", "No reports are awaiting review.")
+                EmptyState(Icons.Default.Verified, stringResource(R.string.all_caught_up), stringResource(R.string.no_reports_are_awaiting_review))
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
                     items(dailies, key = { it.id }) { daily ->
@@ -73,7 +75,7 @@ fun PendingReviewScreen(canReview: Boolean, onBack: () -> Unit) {
                         ) {
                             Column {
                                 Text(
-                                    daily.student?.name ?: "Deleted student",
+                                    daily.student?.name ?: stringResource(R.string.deleted_student),
                                     Modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
@@ -86,10 +88,10 @@ fun PendingReviewScreen(canReview: Boolean, onBack: () -> Unit) {
                                     ) {
                                         if (daily.status != DailyStatus.DENIED) {
                                             OutlinedButton(onClick = { review(daily, "deny") }, enabled = working == null) {
-                                                Text("Deny", color = MaterialTheme.colorScheme.error)
+                                                Text(stringResource(R.string.deny), color = MaterialTheme.colorScheme.error)
                                             }
                                         }
-                                        Button(onClick = { review(daily, "accept") }, enabled = working == null) { Text("Accept") }
+                                        Button(onClick = { review(daily, "accept") }, enabled = working == null) { Text(stringResource(R.string.accept)) }
                                     }
                                 }
                             }
@@ -103,9 +105,9 @@ fun PendingReviewScreen(canReview: Boolean, onBack: () -> Unit) {
     error?.let { message ->
         AlertDialog(
             onDismissRequest = { error = null },
-            title = { Text("Couldn't update the report") },
+            title = { Text(stringResource(R.string.couldnt_update_the_report)) },
             text = { Text(message) },
-            confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.ok)) } },
         )
     }
 }

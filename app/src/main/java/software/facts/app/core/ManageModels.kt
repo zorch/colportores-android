@@ -25,7 +25,6 @@ data class Member(
     @SerialName("last_seen_at") val lastSeenAt: String? = null,
 ) {
     val isStudent: Boolean get() = role == "student"
-    val roleLabel: String get() = role?.replaceFirstChar { it.uppercase() } ?: "—"
 }
 
 @Serializable
@@ -190,11 +189,11 @@ data class ApplicationsResponse(val applications: List<Application>, val total: 
 /** The long public form. Answers arrive as strings, booleans, numbers or null depending on the question. */
 @Serializable
 data class ApplicationDetail(val application: Map<String, JsonElement>) {
-    /** What a reviewer reads: booleans as Yes / No, blanks and nulls hidden. */
-    fun text(key: String): String? {
+    /** What a reviewer reads: booleans as [yes] / [no] (in the user's language), blanks and nulls hidden. */
+    fun text(key: String, yes: String = "Yes", no: String = "No"): String? {
         val value = application[key] as? JsonPrimitive ?: return null
         if (value is JsonNull) return null
-        value.booleanOrNull?.takeIf { !value.isString }?.let { return if (it) "Yes" else "No" }
+        value.booleanOrNull?.takeIf { !value.isString }?.let { return if (it) yes else no }
         return value.content.takeIf { it.isNotBlank() }
     }
 }

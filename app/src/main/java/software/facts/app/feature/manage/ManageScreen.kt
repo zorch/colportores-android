@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,50 +49,50 @@ import software.facts.app.ui.SectionRow
 fun ManageScreen(onOpen: (screen: String) -> Unit) {
     val uriHandler = LocalUriHandler.current
 
-    Screen("Manage") { padding ->
+    Screen(stringResource(R.string.manage)) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            Section("Team") {
-                HubRow(Icons.Default.Groups, "Members") { onOpen("members") }
+            Section(stringResource(R.string.team)) {
+                HubRow(Icons.Default.Groups, stringResource(R.string.members_2)) { onOpen("members") }
                 RowDivider()
-                HubRow(Icons.Default.Mail, "Invitations") { onOpen("invitations") }
+                HubRow(Icons.Default.Mail, stringResource(R.string.invitations)) { onOpen("invitations") }
                 RowDivider()
-                HubRow(Icons.Default.FindInPage, "Applications") { onOpen("applications") }
+                HubRow(Icons.Default.FindInPage, stringResource(R.string.applications)) { onOpen("applications") }
                 RowDivider()
-                HubRow(Icons.Default.ManageAccounts, "Conference users") { onOpen("users") }
+                HubRow(Icons.Default.ManageAccounts, stringResource(R.string.conference_users)) { onOpen("users") }
             }
-            Section("Money") {
-                HubRow(Icons.Default.VolunteerActivism, "Donations") { onOpen("donations") }
+            Section(stringResource(R.string.money)) {
+                HubRow(Icons.Default.VolunteerActivism, stringResource(R.string.donations)) { onOpen("donations") }
                 RowDivider()
-                HubRow(Icons.Default.Paid, "Scholarships & pay") { onOpen("scholarships") }
+                HubRow(Icons.Default.Paid, stringResource(R.string.scholarships_pay)) { onOpen("scholarships") }
                 RowDivider()
-                HubRow(Icons.Default.Payments, "Advances") { onOpen("advances") }
+                HubRow(Icons.Default.Payments, stringResource(R.string.advances)) { onOpen("advances") }
                 RowDivider()
-                HubRow(Icons.Default.AccountBalance, "Bank deposits") { onOpen("bank") }
+                HubRow(Icons.Default.AccountBalance, stringResource(R.string.bank_deposits)) { onOpen("bank") }
                 RowDivider()
-                HubRow(Icons.Default.Savings, "Budget") { onOpen("budget") }
+                HubRow(Icons.Default.Savings, stringResource(R.string.budget)) { onOpen("budget") }
                 RowDivider()
-                HubRow(Icons.Default.ReceiptLong, "Student accounts") { onOpen("accounts") }
+                HubRow(Icons.Default.ReceiptLong, stringResource(R.string.student_accounts)) { onOpen("accounts") }
                 RowDivider()
-                HubRow(Icons.Default.RequestQuote, "Program advances") { onOpen("program-advances") }
+                HubRow(Icons.Default.RequestQuote, stringResource(R.string.program_advances)) { onOpen("program-advances") }
             }
-            Section("Program") {
-                HubRow(Icons.Default.Tune, "Program settings") { onOpen("program") }
+            Section(stringResource(R.string.program)) {
+                HubRow(Icons.Default.Tune, stringResource(R.string.program_settings)) { onOpen("program") }
                 RowDivider()
-                HubRow(Icons.AutoMirrored.Filled.MenuBook, "Books & inventory") { onOpen("books") }
+                HubRow(Icons.AutoMirrored.Filled.MenuBook, stringResource(R.string.books_inventory)) { onOpen("books") }
                 RowDivider()
-                HubRow(Icons.Default.AirportShuttle, "Vans") { onOpen("vans") }
+                HubRow(Icons.Default.AirportShuttle, stringResource(R.string.vans)) { onOpen("vans") }
                 RowDivider()
-                HubRow(Icons.Default.PieChart, "Analytics") { onOpen("analytics") }
+                HubRow(Icons.Default.PieChart, stringResource(R.string.analytics)) { onOpen("analytics") }
             }
-            Section("Logistics") {
-                HubRow(Icons.Default.Flight, "Flights") { onOpen("flights") }
+            Section(stringResource(R.string.logistics)) {
+                HubRow(Icons.Default.Flight, stringResource(R.string.flights)) { onOpen("flights") }
                 RowDivider()
-                HubRow(Icons.Default.Key, "Van rentals") { onOpen("rentals") }
+                HubRow(Icons.Default.Key, stringResource(R.string.van_rentals)) { onOpen("rentals") }
                 RowDivider()
-                HubRow(Icons.Default.LocalShipping, "Online orders") { onOpen("online-orders") }
+                HubRow(Icons.Default.LocalShipping, stringResource(R.string.online_orders)) { onOpen("online-orders") }
             }
-            Section(footer = "Entering expenses and student charges, final reports and conference settings stay on the web.") {
-                HubRow(Icons.Default.OpenInBrowser, "Expenses, final reports and settings", chevron = false) {
+            Section(footer = stringResource(R.string.entering_expenses_and_student_charges_fina)) {
+                HubRow(Icons.Default.OpenInBrowser, stringResource(R.string.expenses_final_reports_and_settings), chevron = false) {
                     uriHandler.openUri("https://facts.software")
                 }
             }

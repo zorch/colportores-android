@@ -163,7 +163,7 @@ class ManageDecodingTest {
              "entries":[{"id":2,"account":"Bank of America","method":"check","amount":120.5,"date":"2026-09-20"}]}
             """
         )
-        assertEquals("Check", PaymentMethod.label(bank.entries[0].method!!))
+        assertEquals(R.string.check, PaymentMethod.labelRes(bank.entries[0].method))
 
         val budget: BudgetSummary = decode(
             """

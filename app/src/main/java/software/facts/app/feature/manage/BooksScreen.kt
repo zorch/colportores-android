@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -54,13 +56,13 @@ fun BooksScreen(onBack: () -> Unit) {
     var form by remember { mutableStateOf<BooksForm?>(null) }
 
     Screen(
-        "Books & inventory",
+        stringResource(R.string.books_inventory),
         onBack = onBack,
-        actions = { IconButton(onClick = { form = BooksForm.NewBook }) { Icon(Icons.Default.Add, contentDescription = "New book") } },
+        actions = { IconButton(onClick = { form = BooksForm.NewBook }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_book)) } },
     ) { padding ->
         Loadable("stock", { stock().books }, Modifier.padding(padding)) { books, reload ->
             if (books.isEmpty()) {
-                EmptyState(Icons.AutoMirrored.Filled.MenuBook, "No books yet", "Add the titles your conference sells.")
+                EmptyState(Icons.AutoMirrored.Filled.MenuBook, stringResource(R.string.no_books_yet), stringResource(R.string.add_the_titles_your_conference_sells))
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
                     items(books, key = { it.id }) { book ->
@@ -100,15 +102,15 @@ private fun BookCard(book: StockBook, onAddStock: () -> Unit, onAssign: () -> Un
                 Text(Format.money(book.price), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Stat("Warehouse", book.warehouse)
-                Stat("Program", book.assigned)
-                Stat("Delivered", book.delivered)
-                Stat("Left", book.available, warn = book.available < 10 && book.assigned > 0)
+                Stat(stringResource(R.string.warehouse), book.warehouse)
+                Stat(stringResource(R.string.program), book.assigned)
+                Stat(stringResource(R.string.delivered), book.delivered)
+                Stat(stringResource(R.string.left), book.available, warn = book.available < 10 && book.assigned > 0)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onAddStock) { Text("Add stock") }
+                OutlinedButton(onClick = onAddStock) { Text(stringResource(R.string.add_stock)) }
                 // Nothing to hand over until the warehouse has received this title.
-                OutlinedButton(onClick = onAssign, enabled = book.warehouse > 0) { Text("Assign to program") }
+                OutlinedButton(onClick = onAssign, enabled = book.warehouse > 0) { Text(stringResource(R.string.assign_to_program)) }
             }
         }
     }
@@ -129,7 +131,7 @@ private fun NewBookForm(onClose: (saved: Boolean) -> Unit) {
     var price by remember { mutableStateOf("") }
 
     SubmitForm(
-        title = "New book",
+        title = stringResource(R.string.new_book),
         canSave = title.isNotBlank() && code.isNotBlank() && price.isNotBlank() && parseAmount(price) != null,
         onClose = onClose,
         save = {
@@ -141,9 +143,9 @@ private fun NewBookForm(onClose: (saved: Boolean) -> Unit) {
         },
     ) {
         Column(Modifier.padding(top = 8.dp)) {
-            FormField("Title", title, { title = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Code", code, { code = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
-            FormField("Price (minimum donation)", price, { price = it }, KeyboardType.Decimal, KeyboardCapitalization.None, ImeAction.Done)
+            FormField(stringResource(R.string.title), title, { title = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.code), code, { code = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
+            FormField(stringResource(R.string.price_minimum_donation), price, { price = it }, KeyboardType.Decimal, KeyboardCapitalization.None, ImeAction.Done)
         }
     }
 }
@@ -156,7 +158,7 @@ private fun StockForm(book: StockBook, toProgram: Boolean, onClose: (saved: Bool
     val count = quantity.toIntOrNull() ?: 0
 
     SubmitForm(
-        title = if (toProgram) "Assign to program" else "Add stock",
+        title = if (toProgram) stringResource(R.string.assign_to_program) else stringResource(R.string.add_stock),
         canSave = count > 0 && (toProgram || parseAmount(price) != null),
         onClose = onClose,
         save = {
@@ -182,16 +184,16 @@ private fun StockForm(book: StockBook, toProgram: Boolean, onClose: (saved: Bool
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FormField(
-            "Quantity", quantity, { text -> if (text.length <= 6 && text.all(Char::isDigit)) quantity = text },
+            stringResource(R.string.quantity), quantity, { text -> if (text.length <= 6 && text.all(Char::isDigit)) quantity = text },
             KeyboardType.Number, KeyboardCapitalization.None, if (toProgram) ImeAction.Done else ImeAction.Next,
         )
         if (!toProgram) {
-            FormField("Unit price", price, { price = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
-            FormField("Comments (optional)", comments, { comments = it }, imeAction = ImeAction.Done)
+            FormField(stringResource(R.string.unit_price), price, { price = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
+            FormField(stringResource(R.string.comments_optional), comments, { comments = it }, imeAction = ImeAction.Done)
         }
         Text(
-            if (toProgram) "Hands books to the current program. Warehouse: ${book.warehouse} · already in program: ${book.assigned}."
-            else "Books arriving at the conference warehouse. Now: ${book.warehouse}.",
+            if (toProgram) stringResource(R.string.hands_books_to_the_current_program, book.warehouse, book.assigned)
+            else stringResource(R.string.books_arriving_at_the_conference_warehouse, book.warehouse),
             Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

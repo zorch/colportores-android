@@ -1,5 +1,7 @@
 package software.facts.app.feature.account
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
@@ -105,7 +107,7 @@ fun ProfileScreen(user: User, session: SessionViewModel, onBack: () -> Unit) {
     val schools = (listOfNotNull(p.university?.takeIf { it.isNotEmpty() }) + options?.universities.orEmpty()).distinct()
 
     Screen(
-        "Profile",
+        stringResource(R.string.profile),
         onBack = onBack,
         actions = {
             TextButton(
@@ -123,61 +125,61 @@ fun ProfileScreen(user: User, session: SessionViewModel, onBack: () -> Unit) {
                         }
                     }
                 },
-            ) { Text("Save") }
+            ) { Text(stringResource(R.string.save)) }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             ErrorText(error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
 
-            Header("Personal")
-            FormField("Name", name, { name = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Last name", lastname, { lastname = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Phone", phone, { phone = it }, KeyboardType.Phone, KeyboardCapitalization.None)
-            FormField("Address", address, { address = it }, capitalization = KeyboardCapitalization.Words)
+            Header(stringResource(R.string.personal))
+            FormField(stringResource(R.string.name), name, { name = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.last_name), lastname, { lastname = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.phone), phone, { phone = it }, KeyboardType.Phone, KeyboardCapitalization.None)
+            FormField(stringResource(R.string.address), address, { address = it }, capitalization = KeyboardCapitalization.Words)
             Section {
-                SwitchRow("Birthdate", hasBirthdate) { hasBirthdate = it }
+                SwitchRow(stringResource(R.string.birthdate), hasBirthdate) { hasBirthdate = it }
                 if (hasBirthdate) {
                     RowDivider()
-                    DateRow("Born", birthdate) { birthdate = it }
+                    DateRow(stringResource(R.string.born), birthdate) { birthdate = it }
                 }
                 RowDivider()
-                ChoiceRow("Gender", p.gender, listOf("m" to "Male", "f" to "Female"), none = true) { p = p.copy(gender = it) }
+                ChoiceRow(stringResource(R.string.gender), p.gender, listOf("m" to stringResource(R.string.male), "f" to stringResource(R.string.female)), none = true) { p = p.copy(gender = it) }
             }
 
-            Header("School & insurance")
+            Header(stringResource(R.string.school_insurance))
             Section {
-                ChoiceRow("School", p.university, schools.map { it to it }, none = true) { p = p.copy(university = it) }
+                ChoiceRow(stringResource(R.string.school), p.university, schools.map { it to it }, none = true) { p = p.copy(university = it) }
                 RowDivider()
                 ChoiceRow(
-                    "Immigration status",
+                    stringResource(R.string.immigration_status),
                     p.usResident,
-                    listOf(true to "US citizen or permanent resident", false to "Student, tourist or other visa"),
+                    listOf(true to stringResource(R.string.us_citizen_or_permanent_resident), false to stringResource(R.string.student_tourist_or_other_visa)),
                 ) { p = p.copy(usResident = it) }
                 RowDivider()
-                ChoiceRow("Health insurance", p.insurance, options?.insurance.orEmpty().map { it.value to it.label }, none = true) { p = p.copy(insurance = it) }
+                ChoiceRow(stringResource(R.string.health_insurance), p.insurance, options?.insurance.orEmpty().map { it.value to it.label }, none = true) { p = p.copy(insurance = it) }
             }
-            ProfileField("Student ID / banking reference", p.bankingInformation) { p = p.copy(bankingInformation = it) }
+            ProfileField(stringResource(R.string.student_id_banking_reference), p.bankingInformation) { p = p.copy(bankingInformation = it) }
 
-            Header("Where to send my scholarship")
+            Header(stringResource(R.string.where_to_send_my_scholarship))
             Section {
-                ChoiceRow("Delivery", p.deliveryPlaceType, options?.deliveryPlaceTypes.orEmpty().map { it.value to it.label }, none = true) {
+                ChoiceRow(stringResource(R.string.delivery), p.deliveryPlaceType, options?.deliveryPlaceTypes.orEmpty().map { it.value to it.label }, none = true) {
                     p = p.copy(deliveryPlaceType = it)
                 }
             }
             when (p.deliveryPlaceType) {
                 null -> {}
                 in placeDeliveries -> {
-                    ProfileField("Place name", p.deliveryPlace) { p = p.copy(deliveryPlace = it) }
-                    ProfileField("Place address", p.deliveryAddress) { p = p.copy(deliveryAddress = it) }
-                    ProfileField("Notes", p.deliveryNotes, ImeAction.Done) { p = p.copy(deliveryNotes = it) }
+                    ProfileField(stringResource(R.string.place_name), p.deliveryPlace) { p = p.copy(deliveryPlace = it) }
+                    ProfileField(stringResource(R.string.place_address), p.deliveryAddress) { p = p.copy(deliveryAddress = it) }
+                    ProfileField(stringResource(R.string.notes), p.deliveryNotes, ImeAction.Done) { p = p.copy(deliveryNotes = it) }
                 }
                 else -> {
-                    ProfileField("Account holder", p.holderName) { p = p.copy(holderName = it) }
-                    ProfileField("Holder address", p.holderAddress) { p = p.copy(holderAddress = it) }
-                    ProfileField("Bank", p.holderBank) { p = p.copy(holderBank = it) }
-                    ProfileField("Account number", p.holderAccount, keyboardType = KeyboardType.Number) { p = p.copy(holderAccount = it) }
-                    ProfileField("Routing number", p.holderRouting, keyboardType = KeyboardType.Number) { p = p.copy(holderRouting = it) }
-                    ProfileField("Notes", p.holderNotes, ImeAction.Done) { p = p.copy(holderNotes = it) }
+                    ProfileField(stringResource(R.string.account_holder), p.holderName) { p = p.copy(holderName = it) }
+                    ProfileField(stringResource(R.string.holder_address), p.holderAddress) { p = p.copy(holderAddress = it) }
+                    ProfileField(stringResource(R.string.bank), p.holderBank) { p = p.copy(holderBank = it) }
+                    ProfileField(stringResource(R.string.account_number), p.holderAccount, keyboardType = KeyboardType.Number) { p = p.copy(holderAccount = it) }
+                    ProfileField(stringResource(R.string.routing_number), p.holderRouting, keyboardType = KeyboardType.Number) { p = p.copy(holderRouting = it) }
+                    ProfileField(stringResource(R.string.notes), p.holderNotes, ImeAction.Done) { p = p.copy(holderNotes = it) }
                 }
             }
         }

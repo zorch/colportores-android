@@ -1,5 +1,6 @@
 package software.facts.app
 
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -79,8 +80,8 @@ private fun Root(session: SessionViewModel, script: ScriptedLaunch) {
     when (val current = state) {
         SessionState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         SessionState.SignedOut -> LoginScreen(session, script)
-        is SessionState.Unreachable -> EmptyState(Icons.Default.WifiOff, "Couldn't connect", current.message) {
-            Button(onClick = session::restore) { Text("Try again") }
+        is SessionState.Unreachable -> EmptyState(Icons.Default.WifiOff, stringResource(R.string.couldnt_connect), current.message) {
+            Button(onClick = session::restore) { Text(stringResource(R.string.try_again)) }
         }
         // Every screen is scoped to the current program: rebuild them all when it changes.
         is SessionState.SignedIn -> key(current.user.currentProgram?.id) {

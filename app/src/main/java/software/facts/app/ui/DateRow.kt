@@ -1,5 +1,7 @@
 package software.facts.app.ui
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -21,7 +23,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** A row that opens a date picker, limited to today and earlier unless [allowFuture]. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,9 +47,9 @@ fun DateRow(label: String, date: LocalDate, allowFuture: Boolean = false, onChan
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { onChange(it.toUtcDate()) }
                     picking = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.ok)) }
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.cancel)) } },
         ) { DatePicker(state) }
     }
 }
@@ -60,7 +61,7 @@ private fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atOffset(Zo
 @Composable
 fun TimeRow(label: String, time: LocalTime, onChange: (LocalTime) -> Unit) {
     var picking by remember { mutableStateOf(false) }
-    LabeledRow(label, time.format(DateTimeFormatter.ofPattern("h:mm a", Locale.US))) { picking = true }
+    LabeledRow(label, time.format(DateTimeFormatter.ofPattern("h:mm a", uiLocale()))) { picking = true }
 
     if (picking) {
         val state = rememberTimePickerState(initialHour = time.hour, initialMinute = time.minute)
@@ -70,9 +71,9 @@ fun TimeRow(label: String, time: LocalTime, onChange: (LocalTime) -> Unit) {
                 TextButton(onClick = {
                     onChange(LocalTime.of(state.hour, state.minute))
                     picking = false
-                }) { Text("OK") }
+                }) { Text(stringResource(R.string.ok)) }
             },
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.cancel)) } },
             text = { TimePicker(state) },
         )
     }

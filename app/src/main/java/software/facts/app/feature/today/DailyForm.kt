@@ -1,5 +1,7 @@
 package software.facts.app.feature.today
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
@@ -85,22 +87,22 @@ fun DailyForm(mode: DailyFormMode, leaders: List<Person>, onClose: (saved: Boole
     }
 
     FormDialog(
-        title = if (editing == null) "New report" else "Edit report",
+        title = if (editing == null) stringResource(R.string.new_report) else stringResource(R.string.edit_report),
         canSave = !saving && leaderId != null && parsed.values.none { it == null },
         onCancel = { onClose(false) },
         onSave = ::save,
         // Pinned above the keyboard so the running total stays in view while typing.
-        bottomBar = { TotalBar(total, "Saving sends this report back for review.".takeIf { editing?.status == DailyStatus.ACCEPTED }) },
+        bottomBar = { TotalBar(total, stringResource(R.string.saving_sends_this_report_back_for).takeIf { editing?.status == DailyStatus.ACCEPTED }) },
     ) {
         Section {
             if (editing == null) {
-                DateRow("Date", date) { date = it }
+                DateRow(stringResource(R.string.date), date) { date = it }
                 RowDivider()
             }
             LeaderRow(leaders, editing?.leader, leaderId) { leaderId = it }
         }
 
-        PaymentAmounts("Donations by payment method", amounts)
+        PaymentAmounts(stringResource(R.string.donations_by_payment_method), amounts)
 
         ErrorText(error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
     }
@@ -110,10 +112,10 @@ fun DailyForm(mode: DailyFormMode, leaders: List<Person>, onClose: (saved: Boole
 private fun LeaderRow(leaders: List<Person>, current: Person?, selected: Int?, onSelect: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     // A report can point at a leader who has since left the program's list.
-    val name = (leaders + listOfNotNull(current)).firstOrNull { it.id == selected }?.name ?: "Choose…"
+    val name = (leaders + listOfNotNull(current)).firstOrNull { it.id == selected }?.name ?: stringResource(R.string.choose)
 
     Box {
-        LabeledRow("Leader (van)", name) { open = true }
+        LabeledRow(stringResource(R.string.leader_van), name) { open = true }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             leaders.forEach { leader ->
                 DropdownMenuItem(text = { Text(leader.name) }, onClick = {

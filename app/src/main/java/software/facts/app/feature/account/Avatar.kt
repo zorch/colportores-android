@@ -1,5 +1,7 @@
 package software.facts.app.feature.account
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -66,13 +68,14 @@ fun AvatarPicker(url: String?, session: SessionViewModel) {
         value = url?.let { api.image(it) }?.let { bytes -> BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }
     }
 
+    val unreadable = stringResource(R.string.that_photo_could_not_be_read)
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         uploading = true
         scope.launch {
             try {
                 val jpeg = withContext(Dispatchers.IO) { runCatching { prepareAvatar(context, uri) }.getOrNull() }
-                    ?: throw ApiException(0, "That photo could not be read.")
+                    ?: throw ApiException(0, unreadable)
                 session.uploadAvatar(jpeg)
             } catch (e: ApiException) {
                 error = e.message
@@ -84,15 +87,15 @@ fun AvatarPicker(url: String?, session: SessionViewModel) {
     Box(
         Modifier.size(60.dp).clickable(
             enabled = !uploading,
-            onClickLabel = "Change profile photo",
+            onClickLabel = stringResource(R.string.change_profile_photo),
             role = Role.Button,
         ) { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
     ) {
         val bitmap = photo
         if (bitmap != null) {
-            Image(bitmap.asImageBitmap(), contentDescription = "Profile photo", Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
+            Image(bitmap.asImageBitmap(), contentDescription = stringResource(R.string.profile_photo), Modifier.fillMaxSize().clip(CircleShape), contentScale = ContentScale.Crop)
         } else {
-            Icon(Icons.Default.AccountCircle, contentDescription = "Profile photo", Modifier.fillMaxSize(), tint = MaterialTheme.colorScheme.outlineVariant)
+            Icon(Icons.Default.AccountCircle, contentDescription = stringResource(R.string.profile_photo), Modifier.fillMaxSize(), tint = MaterialTheme.colorScheme.outlineVariant)
         }
         if (uploading) CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 3.dp)
         Icon(
@@ -103,7 +106,7 @@ fun AvatarPicker(url: String?, session: SessionViewModel) {
         )
     }
 
-    MessageDialog("Couldn't update your photo", error) { error = null }
+    MessageDialog(stringResource(R.string.couldnt_update_your_photo), error) { error = null }
 }
 
 /** Shrinks the picked image to at most 1024 px on its longer side and encodes it as JPEG, like the iOS app. */

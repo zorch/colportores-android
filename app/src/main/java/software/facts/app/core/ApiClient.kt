@@ -24,6 +24,7 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 import software.facts.app.BuildConfig
+import software.facts.app.R
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
@@ -132,7 +133,8 @@ interface FactsApi {
     @POST("location/pings") suspend fun pings(@Body body: JsonObject): Ok
 }
 
-class ApiClient(private val tokens: TokenStore) {
+/** [string] resolves a string resource: the fallback messages follow the phone's language (server messages stay in English). */
+class ApiClient(private val tokens: TokenStore, private val string: (Int) -> String) {
     /** Called (off the main thread) on 401 so the session can drop a revoked token. */
     var onUnauthorized: (() -> Unit)? = null
 
@@ -164,11 +166,13 @@ class ApiClient(private val tokens: TokenStore) {
     } catch (e: CancellationException) {
         throw e
     } catch (e: HttpException) {
-        throw ApiException(e.code(), message(e.response()?.errorBody()?.string().orEmpty(), e.code()))
+        val status = e.code()
+        val fallback = if (status == 429) string(R.string.error_too_many_attempts) else string(R.string.error_something_went_wrong).format(status)
+        throw ApiException(status, message(e.response()?.errorBody()?.string().orEmpty()) ?: fallback)
     } catch (e: IOException) {
-        throw ApiException(0, "Can't reach the server. Check your connection and try again.")
+        throw ApiException(0, string(R.string.error_cant_reach_server))
     } catch (e: Exception) {
-        throw ApiException(0, "Unexpected response from the server.")
+        throw ApiException(0, string(R.string.error_unexpected_response))
     }
 
     /** Bytes of an image the API points to (profile photos). */
@@ -199,12 +203,11 @@ class ApiClient(private val tokens: TokenStore) {
         @Serializable
         private class ErrorBody(val message: String? = null, val errors: Map<String, List<String>>? = null)
 
-        /** Laravel sends `{message, errors: {field: [..]}}`; the first field error is the most useful line. */
-        fun message(body: String, status: Int): String {
+        /** Laravel sends `{message, errors: {field: [..]}}`; the first field error is the most useful line. Null when the body says nothing. */
+        fun message(body: String): String? {
             val parsed = runCatching { json.decodeFromString<ErrorBody>(body) }.getOrNull()
             parsed?.errors?.values?.firstOrNull()?.firstOrNull()?.let { return it }
-            parsed?.message?.takeIf { it.isNotEmpty() }?.let { return it }
-            return if (status == 429) "Too many attempts. Try again in a minute." else "Something went wrong ($status)."
+            return parsed?.message?.takeIf { it.isNotEmpty() }
         }
     }
 }

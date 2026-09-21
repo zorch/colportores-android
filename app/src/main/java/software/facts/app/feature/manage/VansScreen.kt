@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,13 +61,13 @@ fun VansScreen(onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     Screen(
-        "Vans",
+        stringResource(R.string.vans),
         onBack = onBack,
-        actions = { IconButton(onClick = { form = VanFormMode.New }) { Icon(Icons.Default.Add, contentDescription = "New van") } },
+        actions = { IconButton(onClick = { form = VanFormMode.New }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_van)) } },
     ) { padding ->
         Loadable("vans", { vans().vans }, Modifier.padding(padding)) { vans, reload ->
             if (vans.isEmpty()) {
-                EmptyState(Icons.Default.AirportShuttle, "No vans yet", "Add the vehicles your conference uses.")
+                EmptyState(Icons.Default.AirportShuttle, stringResource(R.string.no_vans_yet), stringResource(R.string.add_the_vehicles_your_conference_uses))
             } else {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     Section {
@@ -74,7 +76,7 @@ fun VansScreen(onBack: () -> Unit) {
                             SectionRow(onClick = { form = VanFormMode.Edit(van) }, verticalPadding = 8.dp) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(van.name, fontWeight = FontWeight.SemiBold)
-                                    val details = listOf(van.plate, van.location, if (van.mileage.isEmpty()) "" else "${van.mileage} mi")
+                                    val details = listOf(van.plate, van.location, if (van.mileage.isEmpty()) "" else stringResource(R.string.mi, van.mileage))
                                         .filter { it.isNotEmpty() }
                                     if (details.isNotEmpty()) {
                                         Text(
@@ -85,7 +87,7 @@ fun VansScreen(onBack: () -> Unit) {
                                     }
                                 }
                                 IconButton(onClick = { deleting = van }) {
-                                    Icon(Icons.Default.Delete, contentDescription = "Delete ${van.name}", tint = MaterialTheme.colorScheme.error)
+                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete, van.name), tint = MaterialTheme.colorScheme.error)
                                 }
                             }
                         }
@@ -103,7 +105,7 @@ fun VansScreen(onBack: () -> Unit) {
             deleting?.let { van ->
                 AlertDialog(
                     onDismissRequest = { deleting = null },
-                    title = { Text("Delete ${van.name}?") },
+                    title = { Text(stringResource(R.string.delete_4, van.name)) },
                     confirmButton = {
                         TextButton(onClick = {
                             deleting = null
@@ -115,9 +117,9 @@ fun VansScreen(onBack: () -> Unit) {
                                 }
                                 reload()
                             }
-                        }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                        }) { Text(stringResource(R.string.delete_3), color = MaterialTheme.colorScheme.error) }
                     },
-                    dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } },
+                    dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
                 )
             }
         }
@@ -126,9 +128,9 @@ fun VansScreen(onBack: () -> Unit) {
     error?.let { message ->
         AlertDialog(
             onDismissRequest = { error = null },
-            title = { Text("Couldn't delete") },
+            title = { Text(stringResource(R.string.couldnt_delete)) },
             text = { Text(message) },
-            confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.ok)) } },
         )
     }
 }
@@ -145,7 +147,7 @@ private fun VanForm(van: Van?, onClose: (saved: Boolean) -> Unit) {
     var value by remember { mutableStateOf(van?.value?.takeIf { it != 0.0 }?.let { BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() }.orEmpty()) }
 
     SubmitForm(
-        title = if (van == null) "New van" else "Edit van",
+        title = if (van == null) stringResource(R.string.new_van) else stringResource(R.string.edit_van),
         canSave = name.isNotBlank() && parseAmount(value) != null,
         onClose = onClose,
         save = {
@@ -164,20 +166,20 @@ private fun VanForm(van: Van?, onClose: (saved: Boolean) -> Unit) {
         },
     ) {
         Column(Modifier.padding(top = 8.dp)) {
-            FormField("Name", name, { name = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Description", description, { description = it })
-            FormField("Location", location, { location = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.name), name, { name = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.description), description, { description = it })
+            FormField(stringResource(R.string.location), location, { location = it }, capitalization = KeyboardCapitalization.Words)
         }
         Text(
-            "Vehicle",
+            stringResource(R.string.vehicle),
             Modifier.padding(start = 20.dp, top = 12.dp),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FormField("Plate", plate, { plate = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
-        FormField("VIN", vin, { vin = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
-        FormField("SunPass", sunPass, { sunPass = it }, capitalization = KeyboardCapitalization.None)
-        FormField("Mileage", mileage, { mileage = it }, KeyboardType.Number, KeyboardCapitalization.None)
-        FormField("Value (USD)", value, { value = it }, KeyboardType.Decimal, KeyboardCapitalization.None, ImeAction.Done)
+        FormField(stringResource(R.string.plate), plate, { plate = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
+        FormField(stringResource(R.string.vin), vin, { vin = it.uppercase() }, capitalization = KeyboardCapitalization.Characters)
+        FormField(stringResource(R.string.sunpass), sunPass, { sunPass = it }, capitalization = KeyboardCapitalization.None)
+        FormField(stringResource(R.string.mileage), mileage, { mileage = it }, KeyboardType.Number, KeyboardCapitalization.None)
+        FormField(stringResource(R.string.value_usd), value, { value = it }, KeyboardType.Decimal, KeyboardCapitalization.None, ImeAction.Done)
     }
 }

@@ -1,5 +1,7 @@
 package software.facts.app.feature.dailyreport
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,20 +39,20 @@ import java.time.LocalDate
 fun DailyReportScreen(onOpenPending: () -> Unit) {
     var day by rememberSaveable { mutableStateOf(Format.apiDay(LocalDate.now())) }
 
-    Screen("Daily report", actions = { TextButton(onClick = onOpenPending) { Text("Pending") } }) { padding ->
+    Screen(stringResource(R.string.daily_report), actions = { TextButton(onClick = onOpenPending) { Text(stringResource(R.string.pending)) } }) { padding ->
         // A new day is a new load.
         Loadable("daily-report-$day", { dailyReport(day) }, Modifier.padding(padding)) { report, _ ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                 Section {
-                    DateRow("Day", Format.date(day) ?: LocalDate.now()) { day = Format.apiDay(it) }
+                    DateRow(stringResource(R.string.day), Format.date(day) ?: LocalDate.now()) { day = Format.apiDay(it) }
                     RowDivider()
-                    LabeledRow("Total", Format.money(report.total))
+                    LabeledRow(stringResource(R.string.total), Format.money(report.total))
                     RowDivider()
-                    LabeledRow("Students reporting", "${report.studentsReporting}")
+                    LabeledRow(stringResource(R.string.students_reporting), "${report.studentsReporting}")
                 }
 
                 if (report.groups.isEmpty()) {
-                    Section { SectionRow { Text("No reports for this day.", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+                    Section { SectionRow { Text(stringResource(R.string.no_reports_for_this_day), color = MaterialTheme.colorScheme.onSurfaceVariant) } }
                 }
                 report.groups.forEach { group -> Group(group) }
             }
@@ -74,7 +76,7 @@ private fun Group(group: DailyReport.Group) {
                         Text(row.student)
                         if (row.minimum > 0) {
                             Text(
-                                "Minimum ${Format.money(row.minimum)}",
+                                stringResource(R.string.minimum, Format.money(row.minimum)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (row.total < row.minimum) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             )

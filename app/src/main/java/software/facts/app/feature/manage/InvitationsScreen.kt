@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +46,7 @@ import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
 import software.facts.app.ui.SubmitForm
 import software.facts.app.ui.SwitchRow
+import software.facts.app.ui.roleLabel
 
 @Composable
 fun InvitationsScreen(isDirector: Boolean, onBack: () -> Unit) {
@@ -54,16 +57,16 @@ fun InvitationsScreen(isDirector: Boolean, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     Screen(
-        "Invitations",
+        stringResource(R.string.invitations),
         onBack = onBack,
-        actions = { IconButton(onClick = { inviting = true }) { Icon(Icons.Default.Add, contentDescription = "Invite") } },
+        actions = { IconButton(onClick = { inviting = true }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.invite)) } },
     ) { padding ->
         Loadable("invitations", { invitations().invitations }, Modifier.padding(padding)) { invitations, reload ->
             if (invitations.isEmpty()) {
                 EmptyState(
                     Icons.Default.Drafts,
-                    "No pending invitations",
-                    "Invite someone by email; they create their account from the link and land in this program.",
+                    stringResource(R.string.no_pending_invitations),
+                    stringResource(R.string.invite_someone_by_email_they_create),
                 )
             } else {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -74,13 +77,13 @@ fun InvitationsScreen(isDirector: Boolean, onBack: () -> Unit) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(invitation.name)
                                     Text(
-                                        "${invitation.email} · ${invitation.role.replaceFirstChar { it.uppercase() }}",
+                                        "${invitation.email} · ${roleLabel(invitation.role)}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 IconButton(onClick = { cancelling = invitation }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Cancel invitation for ${invitation.name}", tint = MaterialTheme.colorScheme.error)
+                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cancel_invitation_for, invitation.name), tint = MaterialTheme.colorScheme.error)
                                 }
                             }
                         }
@@ -98,8 +101,8 @@ fun InvitationsScreen(isDirector: Boolean, onBack: () -> Unit) {
             cancelling?.let { invitation ->
                 AlertDialog(
                     onDismissRequest = { cancelling = null },
-                    title = { Text("Cancel the invitation for ${invitation.name}?") },
-                    text = { Text("The link in their email stops working.") },
+                    title = { Text(stringResource(R.string.cancel_the_invitation_for, invitation.name)) },
+                    text = { Text(stringResource(R.string.the_link_in_their_email_stops)) },
                     confirmButton = {
                         TextButton(onClick = {
                             cancelling = null
@@ -111,9 +114,9 @@ fun InvitationsScreen(isDirector: Boolean, onBack: () -> Unit) {
                                 }
                                 reload()
                             }
-                        }) { Text("Cancel invitation", color = MaterialTheme.colorScheme.error) }
+                        }) { Text(stringResource(R.string.cancel_invitation), color = MaterialTheme.colorScheme.error) }
                     },
-                    dismissButton = { TextButton(onClick = { cancelling = null }) { Text("Keep") } },
+                    dismissButton = { TextButton(onClick = { cancelling = null }) { Text(stringResource(R.string.keep)) } },
                 )
             }
         }
@@ -122,9 +125,9 @@ fun InvitationsScreen(isDirector: Boolean, onBack: () -> Unit) {
     error?.let { message ->
         AlertDialog(
             onDismissRequest = { error = null },
-            title = { Text("Couldn't cancel") },
+            title = { Text(stringResource(R.string.couldnt_cancel)) },
             text = { Text(message) },
-            confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.ok)) } },
         )
     }
 }
@@ -138,7 +141,7 @@ private fun InviteForm(isDirector: Boolean, onClose: (saved: Boolean) -> Unit) {
     var addToProgram by remember { mutableStateOf(true) }
 
     SubmitForm(
-        title = "Invite",
+        title = stringResource(R.string.invite),
         canSave = name.isNotBlank() && lastname.isNotBlank() && "@" in email,
         onClose = onClose,
         save = {
@@ -152,14 +155,14 @@ private fun InviteForm(isDirector: Boolean, onClose: (saved: Boolean) -> Unit) {
         },
     ) {
         Column(Modifier.padding(top = 8.dp)) {
-            FormField("Name", name, { name = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Last name", lastname, { lastname = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Email", email, { email = it }, KeyboardType.Email, KeyboardCapitalization.None, ImeAction.Done)
+            FormField(stringResource(R.string.name), name, { name = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.last_name), lastname, { lastname = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.email), email, { email = it }, KeyboardType.Email, KeyboardCapitalization.None, ImeAction.Done)
         }
-        Section(footer = "FACTS emails them a link to create their account.") {
-            ChoiceRow("Role", role, assignableRoles(isDirector)) { role = it ?: "student" }
+        Section(footer = stringResource(R.string.facts_emails_them_a_link_to)) {
+            ChoiceRow(stringResource(R.string.role), role, assignableRoles(isDirector)) { role = it ?: "student" }
             RowDivider()
-            SwitchRow("Add to the current program", addToProgram) { addToProgram = it }
+            SwitchRow(stringResource(R.string.add_to_the_current_program), addToProgram) { addToProgram = it }
         }
     }
 }

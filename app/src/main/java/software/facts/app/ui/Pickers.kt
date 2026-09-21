@@ -1,5 +1,7 @@
 package software.facts.app.ui
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -70,7 +72,7 @@ fun PeoplePicker(
                 Text(name, androidx.compose.ui.Modifier.weight(1f))
                 Icon(
                     if (isSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                    contentDescription = if (isSelected) "Selected" else "Not selected",
+                    contentDescription = if (isSelected) stringResource(R.string.selected) else stringResource(R.string.not_selected),
                     tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                 )
             }
@@ -79,7 +81,7 @@ fun PeoplePicker(
 }
 
 @Composable
-fun ConfirmDialog(title: String, text: String?, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit, dismiss: String = "Cancel") {
+fun ConfirmDialog(title: String, text: String?, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit, dismiss: String = stringResource(R.string.cancel)) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -96,6 +98,6 @@ fun MessageDialog(title: String, message: String?, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(message) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )
 }

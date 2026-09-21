@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,10 +71,10 @@ fun ProgramSettingsScreen(isDirector: Boolean, session: SessionViewModel, onBack
     var error by remember { mutableStateOf<String?>(null) }
 
     Screen(
-        "Program",
+        stringResource(R.string.program),
         onBack = onBack,
         actions = {
-            if (isDirector) IconButton(onClick = { creating = true }) { Icon(Icons.Default.Add, contentDescription = "New program") }
+            if (isDirector) IconButton(onClick = { creating = true }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_program)) }
         },
     ) { padding ->
         Loadable("program", { program().program }, Modifier.padding(padding)) { program, reload ->
@@ -95,37 +97,37 @@ fun ProgramSettingsScreen(isDirector: Boolean, session: SessionViewModel, onBack
 
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                 Section {
-                    LabeledRow("Name", program.name ?: "—")
+                    LabeledRow(stringResource(R.string.name), program.name ?: "—")
                     RowDivider()
-                    LabeledRow("Cycle", listOfNotNull(program.cycle, "${program.year}").joinToString(" · "))
+                    LabeledRow(stringResource(R.string.cycle), listOfNotNull(program.cycle, "${program.year}").joinToString(" · "))
                     RowDivider()
-                    LabeledRow("City", program.city ?: "—")
+                    LabeledRow(stringResource(R.string.city), program.city ?: "—")
                     RowDivider()
-                    LabeledRow("Starts", program.firstDay?.let(Format::day) ?: "—")
+                    LabeledRow(stringResource(R.string.starts), program.firstDay?.let(Format::day) ?: "—")
                     RowDivider()
-                    LabeledRow("Duration", "${program.duration} days")
+                    LabeledRow(stringResource(R.string.duration), stringResource(R.string.days, program.duration))
                     RowDivider()
-                    LabeledRow("Members", "${program.members}")
+                    LabeledRow(stringResource(R.string.members_2), "${program.members}")
                 }
 
-                Section(footer = "Closing a program stops new reports, advances and inventory changes. It can be reopened.") {
-                    SwitchRow("Program is open", !program.isFinished, isDirector && !saving) {
+                Section(footer = stringResource(R.string.closing_a_program_stops_new_reports)) {
+                    SwitchRow(stringResource(R.string.program_is_open), !program.isFinished, isDirector && !saving) {
                         save(buildJsonObject { put("status", if (it) "active" else "finished") })
                     }
                 }
 
                 Section {
-                    SwitchRow("Students can see their scholarship", program.showStudentScholarships, isDirector && !saving) {
+                    SwitchRow(stringResource(R.string.students_can_see_their_scholarship), program.showStudentScholarships, isDirector && !saving) {
                         save(buildJsonObject { put("show_student_scholarships", it) })
                     }
                     RowDivider()
-                    SwitchRow("Stamp on reports", program.stamp, isDirector && !saving) { save(buildJsonObject { put("stamp", it) }) }
+                    SwitchRow(stringResource(R.string.stamp_on_reports), program.stamp, isDirector && !saving) { save(buildJsonObject { put("stamp", it) }) }
                     RowDivider()
                     val rate = program.studentHourlyRate
                     if (isDirector) {
-                        LabeledRow("Student hourly rate", rate?.let(Format::money) ?: "Set") { editingRate = true }
+                        LabeledRow(stringResource(R.string.student_hourly_rate), rate?.let(Format::money) ?: stringResource(R.string.set)) { editingRate = true }
                     } else {
-                        LabeledRow("Student hourly rate", rate?.let(Format::money) ?: "—")
+                        LabeledRow(stringResource(R.string.student_hourly_rate), rate?.let(Format::money) ?: "—")
                     }
                 }
                 ErrorText(error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
@@ -148,21 +150,21 @@ private fun HourlyRateDialog(rate: Double?, onDismiss: () -> Unit, onSave: (Doub
     var draft by remember { mutableStateOf(rate?.let { BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() }.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Student hourly rate") },
+        title = { Text(stringResource(R.string.student_hourly_rate)) },
         text = {
             OutlinedTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                label = { Text("USD per hour") },
+                label = { Text(stringResource(R.string.usd_per_hour)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         confirmButton = {
-            TextButton(enabled = parseAmount(draft) != null, onClick = { onSave(if (draft.isBlank()) null else parseAmount(draft)) }) { Text("Save") }
+            TextButton(enabled = parseAmount(draft) != null, onClick = { onSave(if (draft.isBlank()) null else parseAmount(draft)) }) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -177,7 +179,7 @@ private fun NewProgramForm(session: SessionViewModel, onClose: () -> Unit) {
     var duration by remember { mutableIntStateOf(60) }
 
     SubmitForm(
-        title = "New program",
+        title = stringResource(R.string.new_program),
         canSave = name.isNotBlank() && cycleId != null && cityId != null,
         onClose = { onClose() },
         save = {
@@ -192,21 +194,21 @@ private fun NewProgramForm(session: SessionViewModel, onClose: () -> Unit) {
         },
     ) {
         Column(Modifier.padding(top = 8.dp)) {
-            FormField("Name", name, { name = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.name), name, { name = it }, capitalization = KeyboardCapitalization.Words)
         }
         val missing = options?.let { it.cycles.isEmpty() || it.cities.isEmpty() } == true
-        Section(footer = "Add cycles and cities for your conference on the web (Admin settings) first.".takeIf { missing }) {
-            ChoiceRow("Cycle", cycleId, options?.cycles.orEmpty().map { it.id to it.name }, placeholder = "Choose…") { cycleId = it }
+        Section(footer = stringResource(R.string.add_cycles_and_cities_for_your).takeIf { missing }) {
+            ChoiceRow(stringResource(R.string.cycle), cycleId, options?.cycles.orEmpty().map { it.id to it.name }, placeholder = stringResource(R.string.choose)) { cycleId = it }
             RowDivider()
-            ChoiceRow("City", cityId, options?.cities.orEmpty().map { it.id to it.name }, placeholder = "Choose…") { cityId = it }
+            ChoiceRow(stringResource(R.string.city), cityId, options?.cities.orEmpty().map { it.id to it.name }, placeholder = stringResource(R.string.choose)) { cityId = it }
         }
-        Section(footer = "You join the new program and the app switches to it.") {
-            DateRow("First day", firstDay, allowFuture = true) { firstDay = it }
+        Section(footer = stringResource(R.string.you_join_the_new_program_and)) {
+            DateRow(stringResource(R.string.first_day), firstDay, allowFuture = true) { firstDay = it }
             RowDivider()
             SectionRow(verticalPadding = 8.dp) {
-                Text("Duration: $duration days", Modifier.weight(1f))
-                FilledTonalIconButton(onClick = { duration -= 1 }, enabled = duration > 1) { Icon(Icons.Default.Remove, contentDescription = "One day less") }
-                FilledTonalIconButton(onClick = { duration += 1 }, enabled = duration < 365) { Icon(Icons.Default.Add, contentDescription = "One day more") }
+                Text(stringResource(R.string.duration_days, duration), Modifier.weight(1f))
+                FilledTonalIconButton(onClick = { duration -= 1 }, enabled = duration > 1) { Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.one_day_less)) }
+                FilledTonalIconButton(onClick = { duration += 1 }, enabled = duration < 365) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.one_day_more)) }
             }
         }
     }

@@ -34,7 +34,7 @@ class ApiDecodingTest {
             """
         )
         assertEquals(Role.STUDENT, login.user.role)
-        assertEquals("Summer · 2025", login.user.currentProgram?.title)
+        assertEquals("Summer · 2025", login.user.currentProgram?.title(unnamed = "Program"))
     }
 
     @Test
@@ -68,7 +68,8 @@ class ApiDecodingTest {
             """
         )
         assertTrue(dashboard.program.isFinished)
-        assertEquals("Cash App", dashboard.methodMix.first().label)
+        assertEquals(R.string.cash_app, PaymentMethod.labelRes(dashboard.methodMix.first().method))
+        assertNull("an unknown method is shown as the server sent it", PaymentMethod.labelRes("crypto"))
     }
 
     @Test
@@ -80,7 +81,8 @@ class ApiDecodingTest {
     @Test
     fun laravelValidationErrorSurfacesFirstFieldMessage() {
         val body = """{"message":"The given data was invalid.","errors":{"email":["These credentials do not match our records."]}}"""
-        assertEquals("These credentials do not match our records.", ApiClient.message(body, 422))
+        assertEquals("These credentials do not match our records.", ApiClient.message(body))
+        assertNull("no message in the body: the app falls back to its own, localized one", ApiClient.message("<html>502</html>"))
     }
 
     // Student batch

@@ -104,6 +104,14 @@ Design notes worth knowing before changing things:
 - Manage forms all go through `SubmitForm` (iOS: `FormSubmitter`): Save disabled while saving or invalid → the server's
   message on failure → close and reload the originating list on success. Scholarship numbers are **display only**: they
   come from the server's `ScholarshipCalculator`; never recompute them in the app.
+- English and Spanish, following the phone's language (Android 13+ also offers a per-app picker, via
+  `res/xml/locales_config.xml`). No literal strings in composables: every word lives in `values/strings.xml` and
+  `values-es/strings.xml`, and `StringsTest` fails the build if a string is missing from one file or loses an argument.
+  The Spanish wording comes from the iOS catalog (`../colportores-ios/Facts/Resources/Localizable.xcstrings`) — use it
+  as the glossary so both apps say Gestión, Reporte diario, Beca, Anticipo, Van, Almacén… Server error messages stay in
+  English on both platforms.
+- Values the server sends as keys (role, payment method, status) are words only in the UI: `Role.labelRes`,
+  `PaymentMethod.labelRes` and the helpers in `ui/Labels.kt`. A key this version does not know is shown as it arrived.
 - Push: the token is sent to `POST /devices` after sign-in, on every launch with a session and in `onNewToken`, and
   removed with `DELETE /devices/{token}` *before* the logout request. The notification permission is asked once, after
   signing in. A push carries `data.screen`; `DeepLink.route` maps it to a screen per role and ignores the ones that do

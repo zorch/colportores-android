@@ -1,5 +1,7 @@
 package software.facts.app.feature.livemap
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -57,6 +59,7 @@ import software.facts.app.core.LiveMap
 import software.facts.app.ui.LocalContainer
 import software.facts.app.ui.Screen
 import software.facts.app.ui.StatusColors
+import software.facts.app.ui.relativeTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +80,7 @@ fun LiveMapScreen() {
         }
     }
 
-    Screen("Live map") { padding ->
+    Screen(stringResource(R.string.live_map)) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
             val widthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
             val heightPx = with(LocalDensity.current) { maxHeight.roundToPx() }
@@ -128,7 +131,8 @@ fun LiveMapScreen() {
                     shadowElevation = 2.dp,
                 ) {
                     Text(
-                        state.summary,
+                        if (state.located.isEmpty()) stringResource(R.string.nobody_has_shared_a_location_yet)
+                        else stringResource(R.string.live_of_on_the_map, state.liveCount, state.located.size, state.people.size),
                         Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.labelLarge,
                     )
@@ -166,11 +170,11 @@ private fun PersonPin(live: Boolean) {
 @Composable
 private fun MemberSheet(person: LiveMap.Member) {
     val context = LocalContext.current
-    val seen = Format.relative(person.at)?.let { "Last seen $it" } ?: "No location yet"
+    val seen = relativeTime(person.at)?.let { stringResource(R.string.last_seen, it) } ?: stringResource(R.string.no_location_yet)
     val status = when {
-        person.live -> "Live now"
+        person.live -> stringResource(R.string.live_now)
         person.sharing -> seen
-        else -> "$seen · sharing off"
+        else -> stringResource(R.string.sharing_off, seen)
     }
 
     Column(
@@ -191,11 +195,11 @@ private fun MemberSheet(person: LiveMap.Member) {
                 context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
             }) {
                 Icon(Icons.Default.Phone, contentDescription = null, Modifier.padding(end = 8.dp).size(18.dp))
-                Text("Call $phone")
+                Text(stringResource(R.string.call, phone))
             }
         }
         Text(
-            "The blue line is today's route.",
+            stringResource(R.string.the_blue_line_is_todays_route),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

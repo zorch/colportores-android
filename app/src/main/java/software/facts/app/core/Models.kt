@@ -1,5 +1,6 @@
 package software.facts.app.core
 
+import androidx.annotation.StringRes
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -11,6 +12,7 @@ import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import software.facts.app.R
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -28,7 +30,19 @@ enum class Role {
     @SerialName("student") STUDENT;
 
     val managesProgram: Boolean get() = this != STUDENT
-    val label: String get() = name.lowercase().replaceFirstChar { it.uppercase() }
+
+    val labelRes: Int
+        @StringRes get() = when (this) {
+            DIRECTOR -> R.string.director
+            LEADER -> R.string.leader
+            STUDENT -> R.string.student
+        }
+
+    companion object {
+        /** For the role strings that arrive inside other payloads (members, invitations). Null when unknown. */
+        @StringRes
+        fun labelRes(raw: String?): Int? = entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }?.labelRes
+    }
 }
 
 @Serializable
@@ -41,7 +55,8 @@ data class Program(
     /** The director published scholarships, so students may open "My scholarship". Absent on older servers. */
     @SerialName("scholarships_visible") val scholarshipsVisible: Boolean? = null,
 ) {
-    val title: String get() = "${name ?: "Program"} · $year"
+    /** [unnamed] is the word shown when a program has no name ("Program" in the user's language). */
+    fun title(unnamed: String): String = "${name ?: unnamed} · $year"
     val isFinished: Boolean get() = status == "finished"
 }
 
@@ -118,19 +133,21 @@ data class Message(val message: String = "")
 data class LoginResponse(val token: String, val user: User)
 
 /** Columns of a daily report, in the order the paper form lists them. */
-enum class PaymentMethod(val key: String, val label: String) {
-    CASH("cash", "Cash"),
-    CHECK("check", "Check"),
-    PAYPAL("paypal", "PayPal"),
-    POSTDATED_CHECKS("postdated_checks", "Postdated checks"),
-    ONLINE("online", "Online"),
-    CASH_APP("cash_app", "Cash App"),
-    VENMO("venmo", "Venmo"),
-    ZELLE("zelle", "Zelle"),
-    CREDIT_CARDS("credit_cards", "Credit cards");
+enum class PaymentMethod(val key: String, @StringRes val labelRes: Int) {
+    CASH("cash", R.string.cash),
+    CHECK("check", R.string.check),
+    PAYPAL("paypal", R.string.paypal),
+    POSTDATED_CHECKS("postdated_checks", R.string.postdated_checks),
+    ONLINE("online", R.string.online),
+    CASH_APP("cash_app", R.string.cash_app),
+    VENMO("venmo", R.string.venmo),
+    ZELLE("zelle", R.string.zelle),
+    CREDIT_CARDS("credit_cards", R.string.credit_cards);
 
     companion object {
-        fun label(key: String): String = entries.firstOrNull { it.key == key }?.label ?: key
+        /** Null for a method this version of the app does not know: show the server's key as is. */
+        @StringRes
+        fun labelRes(key: String?): Int? = entries.firstOrNull { it.key == key }?.labelRes
     }
 }
 
@@ -143,7 +160,12 @@ enum class DailyStatus {
     @SerialName("accepted") ACCEPTED,
     @SerialName("denied") DENIED;
 
-    val label: String get() = name.lowercase().replaceFirstChar { it.uppercase() }
+    val labelRes: Int
+        @StringRes get() = when (this) {
+            PENDING -> R.string.pending
+            ACCEPTED -> R.string.accepted
+            DENIED -> R.string.denied
+        }
 }
 
 @Serializable
@@ -204,9 +226,7 @@ data class Dashboard(
     data class Point(val date: String, val value: Double)
 
     @Serializable
-    data class Mix(val method: String, val value: Double) {
-        val label: String get() = PaymentMethod.label(method)
-    }
+    data class Mix(val method: String, val value: Double)
 
     @Serializable
     data class Leader(val name: String, val value: Double)

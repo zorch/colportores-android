@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,33 +55,35 @@ import software.facts.app.ui.SectionRow
 import software.facts.app.ui.StatTile
 import software.facts.app.ui.StatusColors
 import software.facts.app.ui.SubmitForm
+import software.facts.app.ui.paymentMethodLabel
 
 // Bank deposits and program advances write; budget and student accounts are read-only (entered on the web).
 
 /** What has been taken to the bank, split by payment method like the daily reports. */
 @Composable
 fun BankDepositsScreen(onBack: () -> Unit) {
+    val deposits = stringResource(R.string.deposits)
     CrudScreen(
-        title = "Bank deposits",
+        title = stringResource(R.string.bank_deposits),
         loadKey = "bank",
         load = { bankLedger() },
         items = BankLedger::entries,
         itemId = BankLedger.Entry::id,
-        describe = { "the ${Format.money(it.amount)} deposit" },
-        empty = EmptyCopy(Icons.Default.AccountBalance, "No deposits yet", "Record what you take to the bank."),
+        describe = { stringResource(R.string.the_deposit, Format.money(it.amount)) },
+        empty = EmptyCopy(Icons.Default.AccountBalance, stringResource(R.string.no_deposits_yet), stringResource(R.string.record_what_you_take_to_the)),
         onBack = onBack,
-        addLabel = "New deposit",
+        addLabel = stringResource(R.string.new_deposit),
         delete = { deleteDeposit(it.id) },
-        groups = { listOf("Deposits" to it) },
+        groups = { listOf(deposits to it) },
         header = { ledger ->
             Section {
                 SectionRow {
-                    Text("Deposited", Modifier.weight(1f))
+                    Text(stringResource(R.string.deposited), Modifier.weight(1f))
                     Text(Format.money(ledger.total), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
                 PaymentMethod.entries.filter { (ledger.methods[it.key] ?: 0.0) > 0 }.forEach { method ->
                     RowDivider()
-                    LabeledRow(method.label, Format.money(ledger.methods[method.key] ?: 0.0))
+                    LabeledRow(stringResource(method.labelRes), Format.money(ledger.methods[method.key] ?: 0.0))
                 }
             }
         },
@@ -87,7 +91,7 @@ fun BankDepositsScreen(onBack: () -> Unit) {
         form = { ledger, _, onClose -> DepositForm(ledger.accounts, onClose) },
     ) { entry ->
         Column(Modifier.weight(1f).padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(entry.method?.let(PaymentMethod::label) ?: "—")
+            Text(paymentMethodLabel(entry.method))
             Text(
                 "${entry.account ?: "—"} · ${Format.day(entry.date)}",
                 style = MaterialTheme.typography.bodySmall,
@@ -105,7 +109,7 @@ private fun DepositForm(accounts: List<ProgramOptions.Option>, onClose: (saved: 
     val parsed = parsedAmounts(amounts)
 
     SubmitForm(
-        title = "New deposit",
+        title = stringResource(R.string.new_deposit),
         canSave = accountId != null && parsed.values.none { it == null } && parsed.values.any { (it ?: 0.0) > 0 },
         onClose = onClose,
         save = {
@@ -117,29 +121,29 @@ private fun DepositForm(accounts: List<ProgramOptions.Option>, onClose: (saved: 
         },
         bottomBar = { TotalBar(parsed.values.sumOf { it ?: 0.0 }) },
     ) {
-        Section(footer = "Add bank accounts for your conference on the web (Settings › Bank entry types) first.".takeIf { accounts.isEmpty() }) {
-            ChoiceRow("Bank account", accountId, accounts.map { it.id to it.name }, placeholder = "Choose…") { accountId = it }
+        Section(footer = stringResource(R.string.add_bank_accounts_for_your_conference).takeIf { accounts.isEmpty() }) {
+            ChoiceRow(stringResource(R.string.bank_account), accountId, accounts.map { it.id to it.name }, placeholder = stringResource(R.string.choose)) { accountId = it }
         }
-        PaymentAmounts("Amount deposited by payment method", amounts)
+        PaymentAmounts(stringResource(R.string.amount_deposited_by_payment_method), amounts)
     }
 }
 
 @Composable
 fun BudgetScreen(onBack: () -> Unit) {
-    Screen("Budget", onBack = onBack) { padding ->
+    Screen(stringResource(R.string.budget), onBack = onBack) { padding ->
         Loadable("budget", { budget() }, Modifier.padding(padding)) { budget, _ ->
             if (budget.items.isEmpty() && budget.transactions.isEmpty()) {
-                EmptyState(Icons.Default.Savings, "No budget yet", "Budgets and expenses are entered on the web; they show up here.")
+                EmptyState(Icons.Default.Savings, stringResource(R.string.no_budget_yet), stringResource(R.string.budgets_and_expenses_are_entered_on))
                 return@Loadable
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile("Spent", Format.money(budget.spent), "of ${Format.money(budget.budgeted)}", Modifier.weight(1f))
-                    StatTile("Remaining", Format.money(budget.remaining), if (budget.remaining < 0) "over budget" else "available", Modifier.weight(1f))
+                    StatTile(stringResource(R.string.spent), Format.money(budget.spent), stringResource(R.string.of, Format.money(budget.budgeted)), Modifier.weight(1f))
+                    StatTile(stringResource(R.string.remaining), Format.money(budget.remaining), if (budget.remaining < 0) stringResource(R.string.over_budget) else "available", Modifier.weight(1f))
                 }
 
                 if (budget.items.isNotEmpty()) {
-                    Section("By category") {
+                    Section(stringResource(R.string.by_category)) {
                         budget.items.forEachIndexed { index, item ->
                             if (index > 0) RowDivider()
                             val over = item.remaining < 0
@@ -158,7 +162,7 @@ fun BudgetScreen(onBack: () -> Unit) {
                                     color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                                 )
                                 if (over) {
-                                    Text("Over by ${Format.money(-item.remaining)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                                    Text(stringResource(R.string.over_by, Format.money(-item.remaining)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                                 }
                             }
                         }
@@ -166,7 +170,7 @@ fun BudgetScreen(onBack: () -> Unit) {
                 }
 
                 if (budget.transactions.isNotEmpty()) {
-                    Section("Latest expenses") {
+                    Section(stringResource(R.string.latest_expenses)) {
                         budget.transactions.forEachIndexed { index, transaction ->
                             if (index > 0) RowDivider()
                             SectionRow {
@@ -192,15 +196,15 @@ fun BudgetScreen(onBack: () -> Unit) {
 fun StudentAccountsScreen(onBack: () -> Unit) {
     var search by rememberSaveable { mutableStateOf("") }
 
-    Screen("Student accounts", onBack = onBack) { padding ->
+    Screen(stringResource(R.string.student_accounts), onBack = onBack) { padding ->
         Loadable("student-accounts", { studentAccounts() }, Modifier.padding(padding)) { accounts, _ ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-                Section(footer = "Charges are deducted from scholarships; payments are added. Entries are posted on the web.") {
-                    LabeledRow("Charges", Format.money(accounts.charges))
+                Section(footer = stringResource(R.string.charges_are_deducted_from_scholarships_pay)) {
+                    LabeledRow(stringResource(R.string.charges), Format.money(accounts.charges))
                     RowDivider()
-                    LabeledRow("Payments & bonuses", Format.money(accounts.payments))
+                    LabeledRow(stringResource(R.string.payments_bonuses), Format.money(accounts.payments))
                 }
-                SearchField(search, { search = it }, "Student or account")
+                SearchField(search, { search = it }, stringResource(R.string.student_or_account))
                 val shown = accounts.entries.filter { matches(search, it.student, it.account.orEmpty()) }
                 if (shown.isNotEmpty()) {
                     Section {
@@ -233,19 +237,19 @@ fun StudentAccountsScreen(onBack: () -> Unit) {
 @Composable
 fun ProgramAdvancesScreen(onBack: () -> Unit) {
     CrudScreen(
-        title = "Program advances",
+        title = stringResource(R.string.program_advances),
         loadKey = "program-advances",
         load = { programAdvances() },
         items = ProgramAdvances::advances,
         itemId = ProgramAdvances.Advance::id,
         describe = { "“${it.description}”" },
-        empty = EmptyCopy(Icons.Default.Payments, "None yet", "Record cash the conference hands the program."),
+        empty = EmptyCopy(Icons.Default.Payments, stringResource(R.string.none_yet), stringResource(R.string.record_cash_the_conference_hands_the)),
         onBack = onBack,
-        addLabel = "New program advance",
+        addLabel = stringResource(R.string.new_program_advance),
         delete = { deleteProgramAdvance(it.id) },
         header = { data ->
-            Section(footer = "Cash the conference advanced to run this program (not tied to a student).") {
-                LabeledRow("Total received", Format.money(data.total))
+            Section(footer = stringResource(R.string.cash_the_conference_advanced_to_run)) {
+                LabeledRow(stringResource(R.string.total_received), Format.money(data.total))
             }
         },
         form = { _, _, onClose -> ProgramAdvanceForm(onClose) },
@@ -265,7 +269,7 @@ private fun ProgramAdvanceForm(onClose: (saved: Boolean) -> Unit) {
     val amount = parseAmount(total)
 
     SubmitForm(
-        title = "Program advance",
+        title = stringResource(R.string.program_advance),
         canSave = amount != null && amount > 0 && description.isNotBlank(),
         onClose = onClose,
         save = {
@@ -276,8 +280,8 @@ private fun ProgramAdvanceForm(onClose: (saved: Boolean) -> Unit) {
         },
     ) {
         Column(Modifier.padding(top = 8.dp)) {
-            FormField("Amount (USD)", total, { total = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
-            FormField("Description", description, { description = it }, imeAction = ImeAction.Done)
+            FormField(stringResource(R.string.amount_usd), total, { total = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
+            FormField(stringResource(R.string.description), description, { description = it }, imeAction = ImeAction.Done)
         }
     }
 }

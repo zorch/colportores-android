@@ -20,9 +20,7 @@ data class LiveMapState(
 ) {
     val located: List<LiveMap.Member> get() = people.filter { it.lat != null && it.lng != null }
 
-    val summary: String
-        get() = if (located.isEmpty()) "Nobody has shared a location yet"
-        else "${people.count { it.live }} live · ${located.size} of ${people.size} on the map"
+    val liveCount: Int get() = people.count { it.live }
 }
 
 class LiveMapViewModel(private val api: ApiClient) : ViewModel() {

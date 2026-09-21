@@ -11,7 +11,7 @@ import software.facts.app.push.PushRegistrar
 /** Manual dependency container: the app is ~10 screens, so no DI framework. */
 class AppContainer(app: Application) {
     val tokens = TokenStore(app)
-    val api = ApiClient(tokens)
+    val api = ApiClient(tokens, app::getString)
     val tracker = LocationTracker(app, api, PingDatabase.open(app).queue())
     val push = PushRegistrar(app, api, tokens)
 

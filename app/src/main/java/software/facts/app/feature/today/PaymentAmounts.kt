@@ -1,5 +1,7 @@
 package software.facts.app.feature.today
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.width
@@ -34,7 +36,7 @@ fun PaymentAmounts(title: String, amounts: SnapshotStateMap<PaymentMethod, Strin
         PaymentMethod.entries.forEachIndexed { index, method ->
             if (index > 0) RowDivider()
             SectionRow(verticalPadding = 6.dp) {
-                Text(method.label, Modifier.weight(1f))
+                Text(stringResource(method.labelRes), Modifier.weight(1f))
                 OutlinedTextField(
                     value = amounts[method].orEmpty(),
                     onValueChange = { text -> if (text.length <= 10 && text.all { it.isDigit() || it == '.' || it == ',' }) amounts[method] = text },
@@ -60,7 +62,7 @@ fun TotalBar(total: Double, note: String? = null) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
         SectionRow(Modifier.navigationBarsPadding()) {
             Column(Modifier.weight(1f)) {
-                Text("Total")
+                Text(stringResource(R.string.total))
                 if (note != null) {
                     Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

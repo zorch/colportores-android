@@ -1,5 +1,7 @@
 package software.facts.app.feature.location
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -48,6 +50,7 @@ import software.facts.app.ui.SectionRow
 import software.facts.app.ui.StatusColors
 import software.facts.app.ui.SwitchRow
 import java.time.Instant
+import software.facts.app.ui.relativeTime
 
 /**
  * Opt-in location sharing. The copy here (and the disclosure shown before the system permission
@@ -81,13 +84,10 @@ fun LocationScreen(onBack: (() -> Unit)? = null) {
         }
     }
 
+    val needsPreciseLocation = stringResource(R.string.facts_needs_precise_location_to_share)
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         hasPermission = granted[Manifest.permission.ACCESS_FINE_LOCATION] == true
-        if (hasPermission) {
-            setSharing(true)
-        } else {
-            error = "FACTS needs precise location to share where you are. You can allow it in Settings."
-        }
+        if (hasPermission) setSharing(true) else error = needsPreciseLocation
     }
 
     // Coming back from Settings may have changed the permission.
@@ -103,36 +103,34 @@ fun LocationScreen(onBack: (() -> Unit)? = null) {
         }
     }
 
-    Screen("Location", onBack = onBack) { padding ->
+    Screen(stringResource(R.string.location), onBack = onBack) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             Section(
-                footer = "While this is on, your program's leaders and directors can see where you are on their live map, " +
-                    "even when FACTS is closed or not in use. A notification stays visible the whole time. " +
-                    "Turn it off at any time — sharing stops immediately.",
+                footer = stringResource(R.string.while_this_is_on_your_programs),
             ) {
-                SwitchRow("Share my location", sharing, enabled = !working) { enabled ->
+                SwitchRow(stringResource(R.string.share_my_location), sharing, enabled = !working) { enabled ->
                     if (enabled && !hasPermission) disclosing = true else setSharing(enabled)
                 }
             }
 
             if (sharing) {
-                Section("Status") {
+                Section(stringResource(R.string.status)) {
                     if (!hasPermission) {
                         SectionRow {
                             Icon(Icons.Default.Warning, contentDescription = null, tint = StatusColors.pending)
-                            Text("FACTS doesn't have permission to use your precise location.", color = StatusColors.pending)
+                            Text(stringResource(R.string.facts_doesnt_have_permission_to_use), color = StatusColors.pending)
                         }
                         RowDivider()
-                        ActionRow("Open Settings") {
+                        ActionRow(stringResource(R.string.open_settings)) {
                             context.startActivity(
                                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             )
                         }
                     } else {
-                        LabeledRow("Last upload", lastUploadAt?.let { Format.relative(it, now) } ?: "Waiting for GPS…")
+                        LabeledRow(stringResource(R.string.last_upload), lastUploadAt?.let { relativeTime(it, now) } ?: stringResource(R.string.waiting_for_gps))
                         if (queued > 0) {
                             RowDivider()
-                            LabeledRow("Waiting to upload", "$queued points")
+                            LabeledRow(stringResource(R.string.waiting_to_upload), stringResource(R.string.points, queued))
                         }
                     }
                 }
@@ -146,12 +144,12 @@ fun LocationScreen(onBack: (() -> Unit)? = null) {
         // Prominent disclosure, shown before the system permission dialog (Google Play requirement).
         AlertDialog(
             onDismissRequest = { disclosing = false },
-            title = { Text("Share your location with your program?") },
+            title = { Text(stringResource(R.string.share_your_location_with_your_program)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("FACTS collects your precise location to show you on your program's live map, even when the app is closed or not in use.")
-                    Text("Only the leaders and directors of your program can see it. It is used for pick-ups and safety, never for ads.")
-                    Text("A notification stays visible while sharing is on. Turn it off from this screen or the notification and sharing stops immediately.")
+                    Text(stringResource(R.string.facts_collects_your_precise_location_to))
+                    Text(stringResource(R.string.only_the_leaders_and_directors_of))
+                    Text(stringResource(R.string.a_notification_stays_visible_while_sharing))
                 }
             },
             confirmButton = {
@@ -164,9 +162,9 @@ fun LocationScreen(onBack: (() -> Unit)? = null) {
                             if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
                         }.toTypedArray()
                     )
-                }) { Text("Continue") }
+                }) { Text(stringResource(R.string.label_continue)) }
             },
-            dismissButton = { TextButton(onClick = { disclosing = false }) { Text("Not now") } },
+            dismissButton = { TextButton(onClick = { disclosing = false }) { Text(stringResource(R.string.not_now)) } },
         )
     }
 }

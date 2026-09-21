@@ -1,5 +1,7 @@
 package software.facts.app.ui
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,8 +68,8 @@ fun FormDialog(
             topBar = {
                 TopAppBar(
                     title = { Text(title) },
-                    navigationIcon = { IconButton(onClick = onCancel) { Icon(Icons.Default.Close, contentDescription = "Cancel") } },
-                    actions = { TextButton(onClick = onSave, enabled = canSave) { Text("Save") } },
+                    navigationIcon = { IconButton(onClick = onCancel) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cancel)) } },
+                    actions = { TextButton(onClick = onSave, enabled = canSave) { Text(stringResource(R.string.save)) } },
                 )
             },
         ) { padding ->
@@ -118,9 +120,9 @@ fun SubmitForm(
     error?.let { message ->
         AlertDialog(
             onDismissRequest = { error = null },
-            title = { Text("Couldn't save") },
+            title = { Text(stringResource(R.string.couldnt_save)) },
             text = { Text(message) },
-            confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.ok)) } },
         )
     }
 }

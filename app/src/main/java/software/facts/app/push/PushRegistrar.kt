@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import software.facts.app.R
 import software.facts.app.core.ApiClient
 import software.facts.app.core.TokenStore
 import kotlin.coroutines.resume
@@ -36,8 +37,8 @@ class PushRegistrar(private val context: Context, private val api: ApiClient, pr
     /** The channel pushes are posted on. Created up front so the system can use it while the app is not running. */
     fun createChannel() {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Reports and schedule", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Report reviews, advances and calendar invitations"
+            NotificationChannel(CHANNEL, context.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = context.getString(R.string.channel_updates_description)
             }
         )
     }

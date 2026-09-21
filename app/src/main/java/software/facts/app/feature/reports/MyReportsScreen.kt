@@ -1,5 +1,7 @@
 package software.facts.app.feature.reports
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -31,7 +33,7 @@ import software.facts.app.ui.Screen
 fun MyReportsScreen() {
     var editing by remember { mutableStateOf<Daily?>(null) }
 
-    Screen("My reports") { padding ->
+    Screen(stringResource(R.string.my_reports)) { padding ->
         Loadable(
             key = "my-reports",
             load = {
@@ -44,7 +46,7 @@ fun MyReportsScreen() {
             modifier = Modifier.padding(padding),
         ) { (leaders, dailies), reload ->
             if (dailies.isEmpty()) {
-                EmptyState(Icons.Default.Description, "No reports yet", "Reports you submit from the Today tab show up here.")
+                EmptyState(Icons.Default.Description, stringResource(R.string.no_reports_yet), stringResource(R.string.reports_you_submit_from_the_today))
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
                     items(dailies, key = { it.id }) { daily ->

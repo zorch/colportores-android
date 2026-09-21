@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,10 +48,12 @@ import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
 import software.facts.app.ui.SubmitForm
 import software.facts.app.ui.SwitchRow
+import software.facts.app.ui.roleLabel
 
 /** Roles someone can be given from the app. Only a director can create another director. */
+@Composable
 internal fun assignableRoles(isDirector: Boolean): List<Pair<String, String>> =
-    listOfNotNull("student" to "Student", "leader" to "Leader", ("director" to "Director").takeIf { isDirector })
+    listOfNotNull("student", "leader", "director".takeIf { isDirector }).map { it to roleLabel(it) }
 
 /** Everyone registered in the conference, in or out of the current program. */
 @Composable
@@ -62,14 +66,14 @@ fun UsersScreen(isDirector: Boolean, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     Screen(
-        "Conference users",
+        stringResource(R.string.conference_users),
         onBack = onBack,
-        actions = { IconButton(onClick = { creating = true }) { Icon(Icons.Default.PersonAdd, contentDescription = "New user") } },
+        actions = { IconButton(onClick = { creating = true }) { Icon(Icons.Default.PersonAdd, contentDescription = stringResource(R.string.new_user)) } },
     ) { padding ->
         Loadable("users", { users().users }, Modifier.padding(padding)) { users, reload ->
             val shown = users.filter { matches(search, it.name, it.email) }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                item { SearchField(search, { search = it }, "Search ${users.size} people") }
+                item { SearchField(search, { search = it }, stringResource(R.string.search_people, users.size)) }
                 items(shown, key = { it.id }) { user ->
                     Surface(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Column {
@@ -77,14 +81,14 @@ fun UsersScreen(isDirector: Boolean, onBack: () -> Unit) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(user.name)
                                     Text(
-                                        "${user.email} · ${user.roleLabel}",
+                                        "${user.email} · ${roleLabel(user.role)}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 if (isDirector) {
                                     IconButton(onClick = { deleting = user }) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Delete ${user.name}'s account", tint = MaterialTheme.colorScheme.error)
+                                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete_s_account, user.name), tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             }
@@ -103,9 +107,9 @@ fun UsersScreen(isDirector: Boolean, onBack: () -> Unit) {
 
             deleting?.let { user ->
                 ConfirmDialog(
-                    title = "Delete ${user.name}'s account?",
-                    text = "They are signed out everywhere and can no longer log in. Their reports stay in the records.",
-                    confirm = "Delete account",
+                    title = stringResource(R.string.delete_s_account_2, user.name),
+                    text = stringResource(R.string.they_are_signed_out_everywhere_and),
+                    confirm = stringResource(R.string.delete_account),
                     onDismiss = { deleting = null },
                     onConfirm = {
                         deleting = null
@@ -123,7 +127,7 @@ fun UsersScreen(isDirector: Boolean, onBack: () -> Unit) {
         }
     }
 
-    MessageDialog("Couldn't delete the account", error) { error = null }
+    MessageDialog(stringResource(R.string.couldnt_delete_the_account), error) { error = null }
 }
 
 @Composable
@@ -136,7 +140,7 @@ private fun NewUserForm(isDirector: Boolean, onClose: (saved: Boolean) -> Unit) 
     var addToProgram by remember { mutableStateOf(true) }
 
     SubmitForm(
-        title = "New user",
+        title = stringResource(R.string.new_user),
         canSave = name.isNotBlank() && lastname.isNotBlank() && "@" in email && password.length >= 8,
         onClose = onClose,
         save = {
@@ -151,22 +155,22 @@ private fun NewUserForm(isDirector: Boolean, onClose: (saved: Boolean) -> Unit) 
         },
     ) {
         Column(Modifier.padding(top = 8.dp)) {
-            FormField("Name", name, { name = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Last name", lastname, { lastname = it }, capitalization = KeyboardCapitalization.Words)
-            FormField("Email", email, { email = it }, KeyboardType.Email, KeyboardCapitalization.None)
+            FormField(stringResource(R.string.name), name, { name = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.last_name), lastname, { lastname = it }, capitalization = KeyboardCapitalization.Words)
+            FormField(stringResource(R.string.email), email, { email = it }, KeyboardType.Email, KeyboardCapitalization.None)
             // Shown in clear: the manager has to read it out to the new user.
-            FormField("Password (8+ characters)", password, { password = it }, KeyboardType.Password, KeyboardCapitalization.None, ImeAction.Done)
+            FormField(stringResource(R.string.password_8_characters), password, { password = it }, KeyboardType.Password, KeyboardCapitalization.None, ImeAction.Done)
         }
         Text(
-            "No email is sent: give them the password yourself. To let them choose their own, use Invitations instead.",
+            stringResource(R.string.no_email_is_sent_give_them),
             Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Section {
-            ChoiceRow("Role", role, assignableRoles(isDirector)) { role = it ?: "student" }
+            ChoiceRow(stringResource(R.string.role), role, assignableRoles(isDirector)) { role = it ?: "student" }
             RowDivider()
-            SwitchRow("Add to the current program", addToProgram) { addToProgram = it }
+            SwitchRow(stringResource(R.string.add_to_the_current_program), addToProgram) { addToProgram = it }
         }
     }
 }

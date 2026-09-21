@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,7 +56,7 @@ fun DonationsScreen(onBack: () -> Unit) {
     var deleting by remember { mutableStateOf<Daily?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    Screen("Donations", onBack = onBack) { padding ->
+    Screen(stringResource(R.string.donations), onBack = onBack) { padding ->
         Loadable(
             key = "donations",
             // The edit form is the student's own; it needs the program's leaders, which come with /home.
@@ -71,28 +73,28 @@ fun DonationsScreen(onBack: () -> Unit) {
                 item {
                     Section {
                         SectionRow {
-                            Text("Total", Modifier.weight(1f))
+                            Text(stringResource(R.string.total), Modifier.weight(1f))
                             Text(Format.money(data.total), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         }
                         PaymentMethod.entries.filter { (data.methods[it.key] ?: 0.0) > 0 }.forEach { method ->
                             RowDivider()
-                            LabeledRow(method.label, Format.money(data.methods[method.key] ?: 0.0))
+                            LabeledRow(stringResource(method.labelRes), Format.money(data.methods[method.key] ?: 0.0))
                         }
                     }
                 }
                 if (data.byLeader.isNotEmpty()) {
                     item {
-                        Section("By van") {
+                        Section(stringResource(R.string.by_van)) {
                             data.byLeader.forEachIndexed { index, leader ->
                                 if (index > 0) RowDivider()
-                                LabeledRow(leader.name, "${Format.money(leader.total)} · ${leader.reports} reports")
+                                LabeledRow(leader.name, stringResource(R.string.reports_3, Format.money(leader.total), leader.reports))
                             }
                         }
                     }
                 }
                 item {
                     Text(
-                        "Reports",
+                        stringResource(R.string.reports),
                         Modifier.padding(start = 20.dp, top = 12.dp, bottom = 2.dp),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -107,11 +109,11 @@ fun DonationsScreen(onBack: () -> Unit) {
                     ) {
                         Column {
                             SectionRow(verticalPadding = 0.dp, modifier = Modifier.padding(top = 6.dp)) {
-                                Text(daily.student?.name ?: "Deleted student", Modifier.weight(1f), fontWeight = FontWeight.Medium)
+                                Text(daily.student?.name ?: stringResource(R.string.deleted_student), Modifier.weight(1f), fontWeight = FontWeight.Medium)
                                 IconButton(onClick = { deleting = daily }) {
                                     Icon(
                                         Icons.Default.Delete,
-                                        contentDescription = "Delete the report of ${daily.student?.name ?: "a deleted student"} on ${Format.day(daily.date)}",
+                                        contentDescription = stringResource(R.string.delete_the_report_of_on, daily.student?.name ?: stringResource(R.string.a_deleted_student), Format.day(daily.date)),
                                         tint = MaterialTheme.colorScheme.error,
                                     )
                                 }
@@ -122,7 +124,7 @@ fun DonationsScreen(onBack: () -> Unit) {
                 }
                 item {
                     Text(
-                        if (data.hasMore) "Showing the latest ${data.dailies.size}. Older reports are on the web." else "Tap a report to correct it.",
+                        if (data.hasMore) stringResource(R.string.showing_the_latest_older_reports_are, data.dailies.size) else stringResource(R.string.tap_a_report_to_correct_it),
                         Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -139,9 +141,9 @@ fun DonationsScreen(onBack: () -> Unit) {
 
             deleting?.let { daily ->
                 ConfirmDialog(
-                    title = "Delete this report?",
-                    text = "${daily.student?.name ?: "Deleted student"} · ${Format.day(daily.date)} · ${Format.money(daily.total)}",
-                    confirm = "Delete",
+                    title = stringResource(R.string.delete_this_report),
+                    text = "${daily.student?.name ?: stringResource(R.string.deleted_student)} · ${Format.day(daily.date)} · ${Format.money(daily.total)}",
+                    confirm = stringResource(R.string.delete_3),
                     onDismiss = { deleting = null },
                     onConfirm = {
                         deleting = null
@@ -159,5 +161,5 @@ fun DonationsScreen(onBack: () -> Unit) {
         }
     }
 
-    MessageDialog("Couldn't delete", error) { error = null }
+    MessageDialog(stringResource(R.string.couldnt_delete), error) { error = null }
 }

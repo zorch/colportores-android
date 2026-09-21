@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,28 +35,28 @@ import kotlin.math.ceil
 /** The web's /panel, as native charts. */
 @Composable
 fun AnalyticsScreen(onBack: () -> Unit) {
-    Screen("Analytics", onBack = onBack) { padding ->
+    Screen(stringResource(R.string.analytics), onBack = onBack) { padding ->
         Loadable("analytics", { analytics() }, Modifier.padding(padding)) { data, _ ->
             if (data.weekly.isEmpty() && data.topStudents.isEmpty()) {
-                EmptyState(Icons.Default.BarChart, "Nothing to chart yet", "Charts appear once students file reports.")
+                EmptyState(Icons.Default.BarChart, stringResource(R.string.nothing_to_chart_yet), stringResource(R.string.charts_appear_once_students_file_reports))
                 return@Loadable
             }
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                 if (data.weekly.isNotEmpty()) {
-                    Section("Donations per week") {
+                    Section(stringResource(R.string.donations_per_week)) {
                         BarChart(
                             // `label` is the first day of each week.
                             data.weekly.map { Bar(Format.shortDay(it.label), it.value) },
-                            description = "Bar chart of donations per week, ${data.weekly.size} weeks",
+                            description = stringResource(R.string.bar_chart_of_donations_per_week, data.weekly.size),
                             modifier = Modifier.padding(16.dp),
                             labelStride = ceil(data.weekly.size / 5.0).toInt().coerceAtLeast(1),
                         )
                     }
                 }
-                Bars("Top canvassers", data.topStudents, money = true)
-                Bars("Programs in ${data.year}", data.programs, money = true)
-                Bars("Books delivered", data.booksDelivered, money = false)
-                Bars("Spending by category", data.spending, money = true)
+                Bars(stringResource(R.string.top_canvassers), data.topStudents, money = true)
+                Bars(stringResource(R.string.programs_in, data.year), data.programs, money = true)
+                Bars(stringResource(R.string.books_delivered), data.booksDelivered, money = false)
+                Bars(stringResource(R.string.spending_by_category), data.spending, money = true)
             }
         }
     }

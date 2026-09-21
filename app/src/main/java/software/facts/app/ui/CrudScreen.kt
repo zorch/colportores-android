@@ -1,5 +1,7 @@
 package software.facts.app.ui
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
@@ -44,7 +46,7 @@ fun <T, D> CrudScreen(
     load: suspend FactsApi.() -> D,
     items: (D) -> List<T>,
     itemId: (T) -> Int,
-    describe: (T) -> String,
+    describe: @Composable (T) -> String,
     empty: EmptyCopy,
     onBack: () -> Unit,
     addLabel: String? = null,
@@ -96,7 +98,7 @@ fun <T, D> CrudScreen(
                                 rowActions(item, ::run)
                                 if (delete != null) {
                                     IconButton(onClick = { deleting = item }) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Delete ${describe(item)}", tint = MaterialTheme.colorScheme.error)
+                                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete, describe(item)), tint = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             }
@@ -116,9 +118,9 @@ fun <T, D> CrudScreen(
             val target = deleting
             if (target != null && delete != null) {
                 ConfirmDialog(
-                    title = "Delete ${describe(target)}?",
+                    title = stringResource(R.string.delete_4, describe(target)),
                     text = null,
-                    confirm = "Delete",
+                    confirm = stringResource(R.string.delete_3),
                     onDismiss = { deleting = null },
                     onConfirm = {
                         deleting = null
@@ -129,5 +131,5 @@ fun <T, D> CrudScreen(
         }
     }
 
-    MessageDialog("Couldn't save the change", error) { error = null }
+    MessageDialog(stringResource(R.string.couldnt_save_the_change), error) { error = null }
 }

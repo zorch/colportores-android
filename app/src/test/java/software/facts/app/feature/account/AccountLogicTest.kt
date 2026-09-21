@@ -8,6 +8,7 @@ import org.junit.Test
 import software.facts.app.core.UserProfile
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.Locale
 
 class AccountLogicTest {
     @Test
@@ -30,6 +31,7 @@ class AccountLogicTest {
 
     @Test
     fun timeRangeShowsTheEndDateOnlyAcrossDays() {
+        Locale.setDefault(Locale.US) // times and dates follow the phone's language
         val start = LocalDateTime.of(2026, 9, 21, 9, 0)
         assertEquals("9:00 AM – 10:30 AM", timeRange(start, start.plusMinutes(90)))
         assertEquals("9:00 AM – Sep 22, 8:00 AM", timeRange(start, start.plusHours(23)))

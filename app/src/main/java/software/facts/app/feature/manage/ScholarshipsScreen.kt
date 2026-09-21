@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +32,7 @@ import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
 import software.facts.app.ui.StatTile
 import java.math.BigDecimal
+import androidx.annotation.StringRes
 
 /**
  * What each student takes home. Every number comes from the server (the same calculator as the
@@ -41,28 +44,28 @@ fun ScholarshipsScreen(onBack: () -> Unit) {
     var search by rememberSaveable { mutableStateOf("") }
     var showing by remember { mutableStateOf<ScholarshipRow?>(null) }
 
-    Screen("Scholarships & pay", onBack = onBack) { padding ->
+    Screen(stringResource(R.string.scholarships_pay), onBack = onBack) { padding ->
         Loadable("scholarships", { scholarships() }, Modifier.padding(padding)) { report, _ ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile("Gross pay", Format.money(report.totals.grossPay), "${report.rows.size} people", Modifier.weight(1f))
+                    StatTile(stringResource(R.string.gross_pay), Format.money(report.totals.grossPay), stringResource(R.string.people, report.rows.size), Modifier.weight(1f))
                     StatTile(
-                        "Net after deductions",
+                        stringResource(R.string.net_after_deductions),
                         Format.money(report.totals.netPay),
-                        "−${Format.money(report.totals.deductions)} deductions",
+                        stringResource(R.string.deductions, Format.money(report.totals.deductions)),
                         Modifier.weight(1f),
                     )
                 }
                 if (report.hourlyRate > 0) {
                     Text(
-                        "Hourly rate for this program: ${Format.money(report.hourlyRate)}",
+                        stringResource(R.string.hourly_rate_for_this_program, Format.money(report.hourlyRate)),
                         Modifier.padding(horizontal = 20.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
-                SearchField(search, { search = it }, "Search students")
+                SearchField(search, { search = it }, stringResource(R.string.search_students))
                 Section {
                     report.rows.filter { matches(search, it.name) }.forEachIndexed { index, row ->
                         if (index > 0) RowDivider()
@@ -70,7 +73,7 @@ fun ScholarshipsScreen(onBack: () -> Unit) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(row.name)
                                 Text(
-                                    "Gross ${Format.money(row.grossPay)} · deductions ${Format.money(row.deductions)}",
+                                    stringResource(R.string.gross_deductions, Format.money(row.grossPay), Format.money(row.deductions)),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -105,28 +108,29 @@ private fun amountColor(value: Double): Color = if (value < 0) MaterialTheme.col
 @Composable
 fun PayBreakdown(row: ScholarshipRow) {
     val lines = buildList {
-        add(Triple("50% of donations", Format.money(row.donationsHalf), row.donationsHalf))
-        if (row.leadership != 0.0) add(Triple("Leadership scholarship", Format.money(row.leadership), row.leadership))
-        if (row.leadershipBonus != 0.0) add(Triple("Leader bonus", Format.money(row.leadershipBonus), row.leadershipBonus))
-        add(Triple("Gross pay*", Format.money(row.grossPay), row.grossPay))
+        add(PayLine(R.string.n_50_of_donations, Format.money(row.donationsHalf), row.donationsHalf))
+        if (row.leadership != 0.0) add(PayLine(R.string.leadership_scholarship, Format.money(row.leadership), row.leadership))
+        if (row.leadershipBonus != 0.0) add(PayLine(R.string.leader_bonus, Format.money(row.leadershipBonus), row.leadershipBonus))
+        add(PayLine(R.string.gross_pay, Format.money(row.grossPay), row.grossPay, bold = true))
         row.workedHours?.let { hours ->
             val shown = BigDecimal.valueOf(hours).stripTrailingZeros().toPlainString()
-            add(Triple("Hours worked", "$shown h · ${Format.money(row.workedPay)}", 0.0))
-            add(Triple("Bonus over hourly pay", Format.money(row.monthBonus), row.monthBonus))
+            add(PayLine(R.string.hours_worked, "$shown h · ${Format.money(row.workedPay)}", 0.0))
+            add(PayLine(R.string.bonus_over_hourly_pay, Format.money(row.monthBonus), row.monthBonus))
         }
-        if (row.flight != 0.0) add(Triple("Airfare advance", Format.money(-row.flight), -row.flight))
-        if (row.themePark != 0.0) add(Triple("Theme park", Format.money(-row.themePark), -row.themePark))
-        if (row.advances != 0.0) add(Triple("Advances", Format.money(-row.advances), -row.advances))
-        if (row.deductions != 0.0) add(Triple("Total deductions", Format.money(-row.deductions), -row.deductions))
-        add(Triple("Net pay*", Format.money(row.netPay), row.netPay))
+        if (row.flight != 0.0) add(PayLine(R.string.airfare_advance, Format.money(-row.flight), -row.flight))
+        if (row.themePark != 0.0) add(PayLine(R.string.theme_park, Format.money(-row.themePark), -row.themePark))
+        if (row.advances != 0.0) add(PayLine(R.string.advances, Format.money(-row.advances), -row.advances))
+        if (row.deductions != 0.0) add(PayLine(R.string.total_deductions, Format.money(-row.deductions), -row.deductions))
+        add(PayLine(R.string.net_pay, Format.money(row.netPay), row.netPay, bold = true))
     }
 
-    lines.forEachIndexed { index, (label, text, value) ->
+    lines.forEachIndexed { index, line ->
         if (index > 0) RowDivider()
-        val bold = label.endsWith("*")
         SectionRow {
-            Text(label.removeSuffix("*"), Modifier.weight(1f), fontWeight = if (bold) FontWeight.SemiBold else null)
-            Text(text, fontWeight = if (bold) FontWeight.SemiBold else null, color = amountColor(value))
+            Text(stringResource(line.label), Modifier.weight(1f), fontWeight = if (line.bold) FontWeight.SemiBold else null)
+            Text(line.text, fontWeight = if (line.bold) FontWeight.SemiBold else null, color = amountColor(line.value))
         }
     }
 }
+
+private class PayLine(@StringRes val label: Int, val text: String, val value: Double, val bold: Boolean = false)

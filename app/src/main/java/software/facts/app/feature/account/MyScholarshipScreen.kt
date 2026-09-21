@@ -1,5 +1,7 @@
 package software.facts.app.feature.account
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,10 +20,10 @@ import software.facts.app.ui.Section
 /** The signed-in person's own pay, with the same breakdown managers see. Display only. */
 @Composable
 fun MyScholarshipScreen(onBack: () -> Unit) {
-    Screen("My scholarship", onBack = onBack) { padding ->
+    Screen(stringResource(R.string.my_scholarship), onBack = onBack) { padding ->
         Loadable("my-scholarship", { myScholarship().scholarship }, Modifier.padding(padding)) { row, _ ->
             if (row == null) {
-                EmptyState(Icons.Default.Paid, "Nothing yet", "Your scholarship appears once you have reports in this program.")
+                EmptyState(Icons.Default.Paid, stringResource(R.string.nothing_yet), stringResource(R.string.your_scholarship_appears_once_you_have))
             } else {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { Section { PayBreakdown(row) } }
             }

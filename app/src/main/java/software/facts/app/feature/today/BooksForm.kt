@@ -1,5 +1,7 @@
 package software.facts.app.feature.today
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.widthIn
@@ -73,15 +75,14 @@ fun BooksForm(daily: Daily, books: List<Book>, onClose: (saved: Boolean) -> Unit
     }
 
     FormDialog(
-        title = "Books delivered",
+        title = stringResource(R.string.books_delivered),
         canSave = !saving && quantities.values.any { it > 0 },
         onCancel = { onClose(false) },
         onSave = ::save,
     ) {
         Section(
             title = Format.day(daily.date),
-            footer = "Minimum donation for these books: ${Format.money(minimum)}\n" +
-                "This adds to what you already recorded for the day; it can't be undone from the app.",
+            footer = stringResource(R.string.minimum_donation_for_these_books_nthis, Format.money(minimum)),
         ) {
             books.forEachIndexed { index, book ->
                 if (index > 0) RowDivider()
@@ -90,17 +91,17 @@ fun BooksForm(daily: Daily, books: List<Book>, onClose: (saved: Boolean) -> Unit
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(book.title)
                         Text(
-                            "${Format.money(book.price)} · ${book.available} in program stock",
+                            stringResource(R.string.in_program_stock, Format.money(book.price), book.available),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     FilledTonalIconButton(onClick = { quantities[book.id] = quantity - 1 }, enabled = quantity > 0) {
-                        Icon(Icons.Default.Remove, contentDescription = "Remove one ${book.title}")
+                        Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.remove_one, book.title))
                     }
                     Text("$quantity", Modifier.widthIn(min = 28.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
                     FilledTonalIconButton(onClick = { quantities[book.id] = quantity + 1 }, enabled = quantity < 999) {
-                        Icon(Icons.Default.Add, contentDescription = "Add one ${book.title}")
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_one, book.title))
                     }
                 }
             }

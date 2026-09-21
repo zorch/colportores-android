@@ -1,5 +1,7 @@
 package software.facts.app.feature.manage
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -70,9 +72,9 @@ fun AdvancesScreen(isDirector: Boolean, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     Screen(
-        "Advances",
+        stringResource(R.string.advances),
         onBack = onBack,
-        actions = { IconButton(onClick = { adding = true }) { Icon(Icons.Default.Add, contentDescription = "New advance") } },
+        actions = { IconButton(onClick = { adding = true }) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_advance)) } },
     ) { padding ->
         Loadable("advances", { advances() }, Modifier.padding(padding)) { data, reload ->
             fun act(work: suspend FactsApi.() -> Unit) {
@@ -89,16 +91,16 @@ fun AdvancesScreen(isDirector: Boolean, onBack: () -> Unit) {
             }
 
             if (data.advances.isEmpty()) {
-                EmptyState(Icons.Default.Payments, "No advances", "Record money handed to students before payday.")
+                EmptyState(Icons.Default.Payments, stringResource(R.string.no_advances), stringResource(R.string.record_money_handed_to_students_before))
             } else {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
                     Section {
-                        LabeledRow("Total advanced", Format.money(data.total))
+                        LabeledRow(stringResource(R.string.total_advanced), Format.money(data.total))
                         if (data.pending > 0) {
                             RowDivider()
                             SectionRow {
                                 Icon(Icons.Default.Schedule, contentDescription = null, tint = StatusColors.pending)
-                                Text("${data.pending} waiting for a director", color = StatusColors.pending)
+                                Text(stringResource(R.string.waiting_for_a_director, data.pending), color = StatusColors.pending)
                             }
                         }
                     }
@@ -122,11 +124,11 @@ fun AdvancesScreen(isDirector: Boolean, onBack: () -> Unit) {
                                 }
                                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
                                     TextButton(onClick = { removing = advance }, enabled = !working) {
-                                        Text(if (advance.isPending) "Deny" else "Delete", color = MaterialTheme.colorScheme.error)
+                                        Text(if (advance.isPending) stringResource(R.string.deny) else stringResource(R.string.delete_3), color = MaterialTheme.colorScheme.error)
                                     }
                                     // Only a director turns a leader's request into a real deduction.
                                     if (isDirector && advance.isPending) {
-                                        TextButton(onClick = { act { acceptAdvance(advance.id) } }, enabled = !working) { Text("Accept") }
+                                        TextButton(onClick = { act { acceptAdvance(advance.id) } }, enabled = !working) { Text(stringResource(R.string.accept)) }
                                     }
                                 }
                             }
@@ -144,9 +146,9 @@ fun AdvancesScreen(isDirector: Boolean, onBack: () -> Unit) {
 
             removing?.let { advance ->
                 ConfirmDialog(
-                    title = if (advance.isPending) "Deny this advance?" else "Delete this advance?",
+                    title = if (advance.isPending) stringResource(R.string.deny_this_advance) else stringResource(R.string.delete_this_advance),
                     text = "${advance.student} · ${Format.money(advance.total)} · ${advance.description}",
-                    confirm = if (advance.isPending) "Deny" else "Delete",
+                    confirm = if (advance.isPending) stringResource(R.string.deny) else stringResource(R.string.delete_3),
                     onDismiss = { removing = null },
                     onConfirm = {
                         removing = null
@@ -157,7 +159,7 @@ fun AdvancesScreen(isDirector: Boolean, onBack: () -> Unit) {
         }
     }
 
-    MessageDialog("Couldn't update the advance", error) { error = null }
+    MessageDialog(stringResource(R.string.couldnt_update_the_advance), error) { error = null }
 }
 
 @Composable
@@ -170,7 +172,7 @@ private fun NewAdvanceForm(isDirector: Boolean, onClose: (saved: Boolean) -> Uni
     val amount = parseAmount(total)
 
     SubmitForm(
-        title = "New advance",
+        title = stringResource(R.string.new_advance),
         canSave = amount != null && amount > 0 && description.isNotBlank() && selected.isNotEmpty(),
         onClose = onClose,
         save = {
@@ -182,15 +184,15 @@ private fun NewAdvanceForm(isDirector: Boolean, onClose: (saved: Boolean) -> Uni
         },
     ) {
         Column(Modifier.padding(top = 8.dp)) {
-            FormField("Amount per person (USD)", total, { total = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
-            FormField("What is it for?", description, { description = it }, imeAction = ImeAction.Done)
+            FormField(stringResource(R.string.amount_per_person_usd), total, { total = it }, KeyboardType.Decimal, KeyboardCapitalization.None)
+            FormField(stringResource(R.string.what_is_it_for), description, { description = it }, imeAction = ImeAction.Done)
         }
         Text(
-            if (isDirector) "Recorded as accepted." else "A director has to accept it before it counts.",
+            if (isDirector) stringResource(R.string.recorded_as_accepted) else stringResource(R.string.a_director_has_to_accept_it),
             Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        PeoplePicker("Who receives it", members.map { it.id to it.name }, selected, allLabel = "Select everyone", noneLabel = "Select none")
+        PeoplePicker(stringResource(R.string.who_receives_it), members.map { it.id to it.name }, selected, allLabel = stringResource(R.string.select_everyone), noneLabel = stringResource(R.string.select_none))
     }
 }

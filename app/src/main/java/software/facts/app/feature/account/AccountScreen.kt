@@ -1,5 +1,7 @@
 package software.facts.app.feature.account
 
+import androidx.compose.ui.res.stringResource
+import software.facts.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +31,7 @@ import software.facts.app.ui.RowDivider
 import software.facts.app.ui.Screen
 import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
+import software.facts.app.ui.displayTitle
 
 @Composable
 fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: String) -> Unit) {
@@ -36,45 +39,45 @@ fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: Str
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
 
-    Screen("Account") { padding ->
+    Screen(stringResource(R.string.account)) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             Section {
                 SectionRow {
                     AvatarPicker(user.avatarUrl, session)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(user.fullName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text("${user.email} · ${user.role.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${user.email} · ${stringResource(user.role.labelRes)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 RowDivider()
-                NavigationRow("Edit profile") { onNavigate("account/profile") }
+                NavigationRow(stringResource(R.string.edit_profile)) { onNavigate("account/profile") }
             }
 
             Section {
-                NavigationRow("Calendar") { onNavigate("account/calendar") }
+                NavigationRow(stringResource(R.string.calendar)) { onNavigate("account/calendar") }
                 // Managers always; students only once the director publishes scholarships for the program.
                 if (user.role.managesProgram || user.currentProgram?.scholarshipsVisible == true) {
                     RowDivider()
-                    NavigationRow("My scholarship") { onNavigate("account/scholarship") }
+                    NavigationRow(stringResource(R.string.my_scholarship)) { onNavigate("account/scholarship") }
                 }
             }
 
-            Section("Program") {
-                NavigationRow("Current", user.currentProgram?.title ?: "None") { onNavigate("account/programs") }
+            Section(stringResource(R.string.program)) {
+                NavigationRow(stringResource(R.string.current), user.currentProgram?.displayTitle() ?: stringResource(R.string.none)) { onNavigate("account/programs") }
             }
 
             if (user.role.managesProgram) {
-                Section { NavigationRow("Share my location") { onNavigate("account/location") } }
+                Section { NavigationRow(stringResource(R.string.share_my_location)) { onNavigate("account/location") } }
             }
 
-            Section(footer = "Budgets, bank entries and final reports are managed on the web.") {
-                ActionRow("Open FACTS on the web") { uriHandler.openUri("https://facts.software") }
+            Section(footer = stringResource(R.string.budgets_bank_entries_and_final_reports)) {
+                ActionRow(stringResource(R.string.open_facts_on_the_web)) { uriHandler.openUri("https://facts.software") }
                 RowDivider()
-                ActionRow("Terms & privacy") { uriHandler.openUri("https://facts.software/terminos") }
+                ActionRow(stringResource(R.string.terms_privacy)) { uriHandler.openUri("https://facts.software/terminos") }
             }
 
             Section {
-                ActionRow("Sign out", color = MaterialTheme.colorScheme.error) { confirmingSignOut = true }
+                ActionRow(stringResource(R.string.sign_out), color = MaterialTheme.colorScheme.error) { confirmingSignOut = true }
             }
         }
     }
@@ -82,15 +85,15 @@ fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: Str
     if (confirmingSignOut) {
         AlertDialog(
             onDismissRequest = { confirmingSignOut = false },
-            title = { Text("Sign out of FACTS?") },
-            text = { Text("Location sharing from this phone stops until you sign back in.") },
+            title = { Text(stringResource(R.string.sign_out_of_facts)) },
+            text = { Text(stringResource(R.string.location_sharing_from_this_phone_stops)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmingSignOut = false
                     scope.launch { session.signOut() }
-                }) { Text("Sign out", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.sign_out), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmingSignOut = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmingSignOut = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
