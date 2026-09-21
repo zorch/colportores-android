@@ -45,10 +45,16 @@ private val Dark = darkColorScheme(
     surfaceContainerHighest = Color(0xFF313632),
 )
 
+/** Report and advance states. Lightened in the dark theme, where the darker tones lose their contrast. */
 object StatusColors {
-    val accepted = Color(0xFF1E9E57)
-    val pending = Color(0xFFE08600)
-    val denied = Color(0xFFD93025)
+    val accepted: Color
+        @Composable get() = if (isSystemInDarkTheme()) Color(0xFF4CCB84) else Color(0xFF1E9E57)
+
+    val pending: Color
+        @Composable get() = if (isSystemInDarkTheme()) Color(0xFFFFB24D) else Color(0xFFE08600)
+
+    val denied: Color
+        @Composable get() = if (isSystemInDarkTheme()) Color(0xFFFF6F63) else Color(0xFFD93025)
 }
 
 @Composable

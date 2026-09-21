@@ -5,6 +5,7 @@ import software.facts.app.R
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,7 +49,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.MarkerComposable
 import com.google.maps.android.compose.Polyline
@@ -101,9 +105,17 @@ fun LiveMapScreen() {
                 camera.animate(CameraUpdateFactory.newLatLngBounds(bounds, edge))
             }
 
+            // Google's map is light by default; in the dark theme it would glare next to the rest of the app.
+            val dark = isSystemInDarkTheme()
+            val context = LocalContext.current
+            val properties = remember(dark) {
+                MapProperties(mapStyleOptions = if (dark) MapStyleOptions.loadRawResourceStyle(context, R.raw.map_style_dark) else null)
+            }
+
             GoogleMap(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = camera,
+                properties = properties,
                 uiSettings = MapUiSettings(mapToolbarEnabled = false),
                 contentPadding = PaddingValues(bottom = if (selected != null) SHEET_HEIGHT else 0.dp),
             ) {
