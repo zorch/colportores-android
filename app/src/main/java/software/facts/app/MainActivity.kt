@@ -1,5 +1,6 @@
 package software.facts.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import software.facts.app.feature.login.LoginScreen
+import software.facts.app.push.DeepLink
 import software.facts.app.session.SessionState
 import software.facts.app.session.SessionViewModel
 import software.facts.app.ui.EmptyState
@@ -46,6 +48,8 @@ class MainActivity : ComponentActivity() {
             tab = if (BuildConfig.DEBUG) intent.getIntExtra("facts_tab", 0) else 0,
             screen = intent.getStringExtra("facts_screen").takeIf { BuildConfig.DEBUG },
         )
+        container.deepLink.value = intent.getStringExtra(DeepLink.EXTRA) ?: container.deepLink.value
+
         // A scripted login always starts from a clean session.
         if (script.email != null) container.tokens.token = null
 
@@ -59,6 +63,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** A notification tapped while the app is already open (the activity is singleTop). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(DeepLink.EXTRA)?.let { (application as FactsApp).container.deepLink.value = it }
     }
 }
 

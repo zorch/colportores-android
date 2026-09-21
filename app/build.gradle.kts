@@ -7,6 +7,12 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Push (FCM) needs app/google-services.json from the Firebase console (MOBILE_PUSH_SETUP.md › Android).
+// Without it the app builds and runs the same, it just never registers for push.
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+}
+
 // Google Maps key for the Live map: MAPS_API_KEY=... in local.properties (not committed) or the environment.
 val mapsApiKey: String = rootProject.file("local.properties").takeIf { it.exists() }
     ?.let { file -> Properties().apply { file.inputStream().use(::load) }.getProperty("MAPS_API_KEY") }
@@ -85,6 +91,8 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.play.services.location)
     implementation(libs.maps.compose)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)

@@ -118,6 +118,10 @@ interface FactsApi {
     @POST("finance/program-advances") suspend fun createProgramAdvance(@Body body: JsonObject): Ok
     @DELETE("finance/program-advances/{id}") suspend fun deleteProgramAdvance(@Path("id") id: Int): Ok
 
+    // Push (all roles)
+    @POST("devices") suspend fun registerDevice(@Body body: JsonObject): Ok
+    @DELETE("devices/{token}") suspend fun unregisterDevice(@Path("token") token: String): Ok
+
     // Calendar (all roles)
     @GET("calendar") suspend fun calendar(): AgendaResponse
     @POST("calendar") suspend fun createEvent(@Body body: JsonObject): Ok

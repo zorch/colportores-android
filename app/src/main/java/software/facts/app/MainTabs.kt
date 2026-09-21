@@ -1,5 +1,11 @@
 package software.facts.app
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
@@ -22,6 +28,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -66,6 +74,8 @@ import software.facts.app.feature.manage.UsersScreen
 import software.facts.app.feature.manage.VansScreen
 import software.facts.app.feature.reports.MyReportsScreen
 import software.facts.app.feature.today.TodayScreen
+import software.facts.app.push.DeepLink
+import software.facts.app.ui.LocalContainer
 import software.facts.app.session.SessionViewModel
 
 private class Tab(val route: String, val label: String, val icon: ImageVector)
@@ -102,6 +112,20 @@ fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScre
         }
     }
 
+    // A tapped push: open its screen on top of the tab it belongs to, then forget it.
+    val container = LocalContainer.current
+    val deepLink by container.deepLink.collectAsState()
+    LaunchedEffect(deepLink) {
+        val screen = deepLink ?: return@LaunchedEffect
+        container.deepLink.value = null
+        val route = DeepLink.route(screen, user.role) ?: return@LaunchedEffect
+        nav.switchTab(DeepLink.tab(route))
+        if (route != DeepLink.tab(route)) nav.navigate(route) { launchSingleTop = true }
+    }
+
+    // Asked once, after signing in — never on the very first launch, when it would mean nothing to the user.
+    AskForNotifications()
+
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -129,6 +153,21 @@ fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScre
             composable("account/calendar") { CalendarScreen(canInvite = user.role.managesProgram, onBack = nav::popBackStack) }
             composable("account/scholarship") { MyScholarshipScreen(onBack = nav::popBackStack) }
             composable("account/location") { LocationScreen(onBack = nav::popBackStack) }
+        }
+    }
+}
+
+@Composable
+private fun AskForNotifications() {
+    if (Build.VERSION.SDK_INT < 33) return
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences("push", Context.MODE_PRIVATE)
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        if (!granted && !prefs.getBoolean("asked", false)) {
+            prefs.edit().putBoolean("asked", true).apply()
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

@@ -30,6 +30,11 @@ Demo logins: `student@demo.test`, `leader@demo.test`, `director@demo.test` — p
 "Maps SDK for Android" enabled; restrict it to package `software.facts.app` + your signing SHA-1. Without a key the
 Live map loads its data but draws a blank map.
 
+**Push notifications (FCM):** download `google-services.json` from the Firebase console (Add app → Android, package
+`software.facts.app`) into `app/`. It is safe to commit: it identifies the Firebase project, it is not a credential (the
+server's service-account key is the secret, and it lives only on the server — see `../colportores/docs/MOBILE_PUSH_SETUP.md`).
+Without the file the app builds and runs the same; it just never registers for push.
+
 To run on a phone against your computer, change `API_BASE_URL` for debug in `app/build.gradle.kts` and allow that host
 in `app/src/debug/res/xml/network_security_config.xml` (cleartext is only ever allowed in debug, and only to listed hosts).
 
@@ -76,6 +81,7 @@ app/src/main/java/software/facts/app/
   FactsApp, MainActivity, MainTabs   entry point, AppContainer, tabs per role
   core/      ApiClient (Retrofit, Bearer, 401 → sign out), Models (the contract), TokenStore (Keystore), Format
   session/   SessionViewModel: Loading / SignedOut / Unreachable / SignedIn(user)
+  push/      PushRegistrar (token ↔ server), FactsMessagingService (foreground pushes), DeepLink (`screen` → route)
   location/  LocationService (foreground service), LocationTracker (protocol), PingQueue (Room)
   feature/   login, today (+DailyForm, BooksForm), reports, dashboard, dailyreport (+Pending), livemap, location, account,
              manage (hub + one file per screen), account (+Avatar, Profile, Calendar, MyScholarship, Programs)
@@ -98,6 +104,10 @@ Design notes worth knowing before changing things:
 - Manage forms all go through `SubmitForm` (iOS: `FormSubmitter`): Save disabled while saving or invalid → the server's
   message on failure → close and reload the originating list on success. Scholarship numbers are **display only**: they
   come from the server's `ScholarshipCalculator`; never recompute them in the app.
+- Push: the token is sent to `POST /devices` after sign-in, on every launch with a session and in `onNewToken`, and
+  removed with `DELETE /devices/{token}` *before* the logout request. The notification permission is asked once, after
+  signing in. A push carries `data.screen`; `DeepLink.route` maps it to a screen per role and ignores the ones that do
+  not apply. Try a tap without Firebase: `adb shell am start -n software.facts.app/.MainActivity --es screen calendar`.
 - Most Manage lists are one `CrudScreen`: give it the load, the row, the delete call and the form. Budget and Student
   accounts are read-only on purpose (entered on the web): do not add create buttons there.
 - `EmptyState` fills a screen and scrolls (so pull-to-refresh works); inside a screen that already scrolls use
