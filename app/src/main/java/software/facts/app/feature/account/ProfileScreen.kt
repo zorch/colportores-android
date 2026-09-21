@@ -28,6 +28,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import software.facts.app.core.ApiException
 import software.facts.app.core.User
 import software.facts.app.session.SessionViewModel
@@ -55,7 +57,12 @@ fun ProfileScreen(user: User, session: SessionViewModel, onBack: () -> Unit) {
                     error = null
                     scope.launch {
                         try {
-                            session.updateProfile(name.trim(), lastname.trim(), phone.trim(), address.trim())
+                            session.updateProfile(buildJsonObject {
+                                put("name", name.trim())
+                                put("lastname", lastname.trim())
+                                put("phone", phone.trim())
+                                put("address", address.trim())
+                            })
                             onBack()
                         } catch (e: ApiException) {
                             error = e.message

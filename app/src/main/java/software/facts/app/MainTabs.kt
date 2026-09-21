@@ -41,13 +41,19 @@ import software.facts.app.feature.dailyreport.PendingReviewScreen
 import software.facts.app.feature.dashboard.DashboardScreen
 import software.facts.app.feature.livemap.LiveMapScreen
 import software.facts.app.feature.location.LocationScreen
+import software.facts.app.feature.manage.AdvancesScreen
 import software.facts.app.feature.manage.AnalyticsScreen
+import software.facts.app.feature.manage.ApplicationDetailScreen
+import software.facts.app.feature.manage.ApplicationsScreen
 import software.facts.app.feature.manage.BooksScreen
+import software.facts.app.feature.manage.DonationsScreen
 import software.facts.app.feature.manage.InvitationsScreen
 import software.facts.app.feature.manage.ManageScreen
 import software.facts.app.feature.manage.MemberDetailScreen
 import software.facts.app.feature.manage.MembersScreen
+import software.facts.app.feature.manage.ProgramSettingsScreen
 import software.facts.app.feature.manage.ScholarshipsScreen
+import software.facts.app.feature.manage.UsersScreen
 import software.facts.app.feature.manage.VansScreen
 import software.facts.app.feature.reports.MyReportsScreen
 import software.facts.app.feature.today.TodayScreen
@@ -78,7 +84,7 @@ fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScre
     // Pushed screens are named "<tab>/<screen>", so their tab stays highlighted.
     val currentTab = current?.destination?.route?.substringBefore('/')
 
-    // Scripted launches can open a Manage screen directly (facts_screen=members|invitations|scholarships|books|vans|analytics).
+    // Scripted launches can open a Manage screen directly (facts_screen=members|invitations|applications|users|donations|scholarships|advances|program|books|vans|analytics).
     LaunchedEffect(Unit) {
         if (initialScreen != null && user.role.managesProgram) nav.navigate("manage/$initialScreen")
     }
@@ -103,7 +109,7 @@ fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScre
             // Each screen draws its own top bar; only the bottom bar is accounted for here.
             modifier = PaddingValues(bottom = padding.calculateBottomPadding()).let { Modifier.padding(it).consumeWindowInsets(it) },
         ) {
-            if (user.role.managesProgram) managerScreens(user.role == Role.DIRECTOR, nav) else studentScreens(nav)
+            if (user.role.managesProgram) managerScreens(user.role == Role.DIRECTOR, session, nav) else studentScreens(nav)
             composable(accountTab.route) { AccountScreen(user, session, onNavigate = nav::navigate) }
             composable("account/profile") { ProfileScreen(user, session, onBack = nav::popBackStack) }
             composable("account/programs") { ProgramsScreen(user.currentProgram?.id, session, onBack = nav::popBackStack) }
@@ -124,7 +130,7 @@ private fun NavGraphBuilder.studentScreens(nav: NavHostController) {
     composable("location") { LocationScreen() }
 }
 
-private fun NavGraphBuilder.managerScreens(isDirector: Boolean, nav: NavHostController) {
+private fun NavGraphBuilder.managerScreens(isDirector: Boolean, session: SessionViewModel, nav: NavHostController) {
     composable("dashboard") { DashboardScreen() }
     composable("daily-report") { DailyReportScreen(onOpenPending = { nav.navigate("daily-report/pending") }) }
     composable("daily-report/pending") { PendingReviewScreen(canReview = isDirector, onBack = nav::popBackStack) }
@@ -154,4 +160,24 @@ private fun NavGraphBuilder.managerScreens(isDirector: Boolean, nav: NavHostCont
     composable("manage/books") { BooksScreen(onBack = nav::popBackStack) }
     composable("manage/vans") { VansScreen(onBack = nav::popBackStack) }
     composable("manage/analytics") { AnalyticsScreen(onBack = nav::popBackStack) }
+    composable("manage/program") { ProgramSettingsScreen(isDirector, session, onBack = nav::popBackStack) }
+    composable("manage/donations") { DonationsScreen(onBack = nav::popBackStack) }
+    composable("manage/advances") { AdvancesScreen(isDirector, onBack = nav::popBackStack) }
+    composable("manage/users") { UsersScreen(isDirector, onBack = nav::popBackStack) }
+    composable("manage/applications") { entry ->
+        val changed by entry.savedStateHandle.getStateFlow("changed", false).collectAsState()
+        ApplicationsScreen(
+            changed = changed,
+            onReloaded = { entry.savedStateHandle["changed"] = false },
+            onOpen = { nav.navigate("manage/applications/${it.id}") },
+            onBack = nav::popBackStack,
+        )
+    }
+    composable("manage/applications/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
+        ApplicationDetailScreen(
+            applicationId = entry.arguments?.getInt("id") ?: 0,
+            onDecided = { nav.previousBackStackEntry?.savedStateHandle?.set("changed", true) },
+            onBack = nav::popBackStack,
+        )
+    }
 }

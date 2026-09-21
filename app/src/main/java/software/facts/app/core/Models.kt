@@ -11,6 +11,8 @@ import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 // The API contract (../colportores/docs/MOBILE_API.md). Unknown keys are ignored, so only
 // what the app reads is declared here.
@@ -36,6 +38,8 @@ data class Program(
     val year: Int,
     val status: String,
     val duration: Int,
+    /** The director published scholarships, so students may open "My scholarship". Absent on older servers. */
+    @SerialName("scholarships_visible") val scholarshipsVisible: Boolean? = null,
 ) {
     val title: String get() = "${name ?: "Program"} · $year"
     val isFinished: Boolean get() = status == "finished"
@@ -52,7 +56,63 @@ data class User(
     val address: String? = null,
     val role: Role,
     @SerialName("current_program") val currentProgram: Program? = null,
+    // Absent on a server that has not deployed the student batch yet: the app must still sign in.
+    @SerialName("avatar_url") val avatarUrl: String? = null,
+    val profile: UserProfile? = null,
 )
+
+/** The long tail of the web profile form. Every field is optional on the server. */
+@Serializable
+data class UserProfile(
+    val birthdate: String? = null,
+    val gender: String? = null,
+    @SerialName("us_resident") val usResident: Boolean? = null,
+    val insurance: String? = null,
+    val university: String? = null,
+    @SerialName("banking_information") val bankingInformation: String? = null,
+    @SerialName("delivery_place_type") val deliveryPlaceType: String? = null,
+    @SerialName("delivery_place") val deliveryPlace: String? = null,
+    @SerialName("delivery_address") val deliveryAddress: String? = null,
+    @SerialName("delivery_notes") val deliveryNotes: String? = null,
+    @SerialName("holder_name") val holderName: String? = null,
+    @SerialName("holder_address") val holderAddress: String? = null,
+    @SerialName("holder_bank") val holderBank: String? = null,
+    @SerialName("holder_account") val holderAccount: String? = null,
+    @SerialName("holder_routing") val holderRouting: String? = null,
+    @SerialName("holder_notes") val holderNotes: String? = null,
+)
+
+@Serializable
+data class ProfileOptions(
+    val universities: List<String>,
+    val insurance: List<Choice>,
+    @SerialName("delivery_place_types") val deliveryPlaceTypes: List<Choice>,
+) {
+    @Serializable
+    data class Choice(val value: String, val label: String)
+}
+
+@Serializable
+data class MyScholarship(val scholarship: ScholarshipRow? = null)
+
+/** `start` / `end` are `YYYY-MM-DDTHH:mm` in the program's local time, without a zone. */
+@Serializable
+data class AgendaEvent(val id: Int, val title: String, val start: String, val end: String, val mine: Boolean) {
+    val startsAt: LocalDateTime? get() = parse(start)
+    val endsAt: LocalDateTime? get() = parse(end)
+
+    companion object {
+        private val format = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
+        fun apiString(time: LocalDateTime): String = time.format(format)
+        private fun parse(text: String): LocalDateTime? = runCatching { LocalDateTime.parse(text, format) }.getOrNull()
+    }
+}
+
+@Serializable
+data class AgendaResponse(val events: List<AgendaEvent>)
+
+@Serializable
+data class Message(val message: String = "")
 
 @Serializable
 data class LoginResponse(val token: String, val user: User)

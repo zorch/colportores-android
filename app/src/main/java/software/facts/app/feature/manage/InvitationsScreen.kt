@@ -1,7 +1,6 @@
 package software.facts.app.feature.manage
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,8 +11,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Drafts
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,9 +33,9 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import software.facts.app.core.ApiException
 import software.facts.app.core.Invitation
+import software.facts.app.ui.ChoiceRow
 import software.facts.app.ui.EmptyState
 import software.facts.app.ui.FormField
-import software.facts.app.ui.LabeledRow
 import software.facts.app.ui.Loadable
 import software.facts.app.ui.LocalContainer
 import software.facts.app.ui.RowDivider
@@ -138,9 +135,6 @@ private fun InviteForm(isDirector: Boolean, onClose: (saved: Boolean) -> Unit) {
     var email by remember { mutableStateOf("") }
     var role by remember { mutableStateOf("student") }
     var addToProgram by remember { mutableStateOf(true) }
-    var pickingRole by remember { mutableStateOf(false) }
-    // Only a director can invite another director.
-    val roles = listOfNotNull("student", "leader", "director".takeIf { isDirector })
 
     SubmitForm(
         title = "Invite",
@@ -162,17 +156,7 @@ private fun InviteForm(isDirector: Boolean, onClose: (saved: Boolean) -> Unit) {
             FormField("Email", email, { email = it }, KeyboardType.Email, KeyboardCapitalization.None, ImeAction.Done)
         }
         Section(footer = "FACTS emails them a link to create their account.") {
-            Box {
-                LabeledRow("Role", role.replaceFirstChar { it.uppercase() }) { pickingRole = true }
-                DropdownMenu(expanded = pickingRole, onDismissRequest = { pickingRole = false }) {
-                    roles.forEach { option ->
-                        DropdownMenuItem(text = { Text(option.replaceFirstChar { it.uppercase() }) }, onClick = {
-                            role = option
-                            pickingRole = false
-                        })
-                    }
-                }
-            }
+            ChoiceRow("Role", role, assignableRoles(isDirector)) { role = it ?: "student" }
             RowDivider()
             SectionRow(verticalPadding = 8.dp) {
                 Text("Add to the current program", Modifier.weight(1f))

@@ -10,12 +10,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AirportShuttle
+import androidx.compose.material.icons.filled.FindInPage
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Mail
+import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Paid
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -42,9 +47,20 @@ fun ManageScreen(onOpen: (screen: String) -> Unit) {
                 RowDivider()
                 HubRow(Icons.Default.Mail, "Invitations") { onOpen("invitations") }
                 RowDivider()
+                HubRow(Icons.Default.FindInPage, "Applications") { onOpen("applications") }
+                RowDivider()
+                HubRow(Icons.Default.ManageAccounts, "Conference users") { onOpen("users") }
+            }
+            Section("Money") {
+                HubRow(Icons.Default.VolunteerActivism, "Donations") { onOpen("donations") }
+                RowDivider()
                 HubRow(Icons.Default.Paid, "Scholarships & pay") { onOpen("scholarships") }
+                RowDivider()
+                HubRow(Icons.Default.Payments, "Advances") { onOpen("advances") }
             }
             Section("Program") {
+                HubRow(Icons.Default.Tune, "Program settings") { onOpen("program") }
+                RowDivider()
                 HubRow(Icons.AutoMirrored.Filled.MenuBook, "Books & inventory") { onOpen("books") }
                 RowDivider()
                 HubRow(Icons.Default.AirportShuttle, "Vans") { onOpen("vans") }

@@ -1,20 +1,26 @@
 package software.facts.app.core
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 import software.facts.app.BuildConfig
@@ -29,9 +35,13 @@ class ApiException(val status: Int, override val message: String) : Exception(me
 
 interface FactsApi {
     @POST("auth/login") suspend fun login(@Body body: JsonObject): LoginResponse
+    @POST("auth/forgot-password") suspend fun forgotPassword(@Body body: JsonObject): Message
     @POST("auth/logout") suspend fun logout(): Ok
     @GET("me") suspend fun me(): Envelope<User>
     @PATCH("me") suspend fun updateMe(@Body body: JsonObject): Envelope<User>
+    @GET("me/options") suspend fun profileOptions(): ProfileOptions
+    @Multipart @POST("me/avatar") suspend fun uploadAvatar(@Part photo: MultipartBody.Part): Envelope<User>
+    @GET("me/scholarship") suspend fun myScholarship(): MyScholarship
     @GET("me/programs") suspend fun programs(): Envelope<List<Program>>
     @PUT("me/program") suspend fun switchProgram(@Body body: JsonObject): Envelope<User>
 
@@ -69,6 +79,28 @@ interface FactsApi {
     @DELETE("vans/{id}") suspend fun deleteVan(@Path("id") id: Int): Ok
     @GET("analytics") suspend fun analytics(): Analytics
 
+    @GET("program") suspend fun program(): ProgramResponse
+    @PATCH("program") suspend fun updateProgram(@Body body: JsonObject): ProgramResponse
+    @GET("program/options") suspend fun programOptions(): ProgramOptions
+    @POST("programs") suspend fun createProgram(@Body body: JsonObject): Ok
+    @GET("donations") suspend fun donations(): Donations
+    @DELETE("dailies/{id}") suspend fun deleteDaily(@Path("id") id: Int): Ok
+    @GET("advances") suspend fun advances(): AdvancesResponse
+    @POST("advances") suspend fun createAdvance(@Body body: JsonObject): Ok
+    @POST("advances/{id}/accept") suspend fun acceptAdvance(@Path("id") id: Int): Ok
+    @DELETE("advances/{id}") suspend fun deleteAdvance(@Path("id") id: Int): Ok
+    @GET("applications") suspend fun applications(@Query("status") status: String): ApplicationsResponse
+    @GET("applications/{id}") suspend fun application(@Path("id") id: Int): ApplicationDetail
+    @POST("applications/{id}/{action}") suspend fun decideApplication(@Path("id") id: Int, @Path("action") action: String): Ok
+    @GET("users") suspend fun users(): UsersResponse
+    @POST("users") suspend fun createUser(@Body body: JsonObject): Ok
+    @DELETE("users/{id}") suspend fun deleteUser(@Path("id") id: Int): Ok
+
+    // Calendar (all roles)
+    @GET("calendar") suspend fun calendar(): AgendaResponse
+    @POST("calendar") suspend fun createEvent(@Body body: JsonObject): Ok
+    @DELETE("calendar/{id}") suspend fun deleteEvent(@Path("id") id: Int): Ok
+
     @GET("location") suspend fun location(): LocationState
     @PUT("location/sharing") suspend fun setSharing(@Body body: JsonObject): LocationState
     @POST("location/pings") suspend fun pings(@Body body: JsonObject): Ok
@@ -88,14 +120,14 @@ class ApiClient(private val tokens: TokenStore) {
         response
     }
 
+    private val http = OkHttpClient.Builder()
+        .addInterceptor(auth)
+        .callTimeout(30, TimeUnit.SECONDS)
+        .build()
+
     private val api: FactsApi = Retrofit.Builder()
         .baseUrl("${BuildConfig.API_BASE_URL}/api/v1/")
-        .client(
-            OkHttpClient.Builder()
-                .addInterceptor(auth)
-                .callTimeout(30, TimeUnit.SECONDS)
-                .build()
-        )
+        .client(http)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(FactsApi::class.java)
@@ -111,6 +143,16 @@ class ApiClient(private val tokens: TokenStore) {
         throw ApiException(0, "Can't reach the server. Check your connection and try again.")
     } catch (e: Exception) {
         throw ApiException(0, "Unexpected response from the server.")
+    }
+
+    /** Bytes of an image the API points to (profile photos). Relative URLs are resolved against the server. */
+    suspend fun image(url: String): ByteArray? = withContext(Dispatchers.IO) {
+        runCatching {
+            val absolute = if (url.startsWith("/")) BuildConfig.API_BASE_URL + url else url
+            http.newCall(Request.Builder().url(absolute).build()).execute().use { response ->
+                if (response.isSuccessful) response.body.bytes() else null
+            }
+        }.getOrNull()
     }
 
     companion object {

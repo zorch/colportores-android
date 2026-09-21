@@ -4,11 +4,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import software.facts.app.core.AdvancesResponse
 import software.facts.app.core.Analytics
 import software.facts.app.core.ApiClient
+import software.facts.app.core.ApplicationDetail
 import software.facts.app.core.CandidatesResponse
+import software.facts.app.core.Donations
 import software.facts.app.core.MemberDetail
 import software.facts.app.core.Ok
+import software.facts.app.core.PaymentMethod
+import software.facts.app.core.ProgramOptions
+import software.facts.app.core.ProgramResponse
 import software.facts.app.core.StockResponse
 import software.facts.app.core.VansResponse
 
@@ -67,5 +73,51 @@ class ManageDecodingTest {
     fun writeResponsesOnlyNeedToBeAnObject() {
         // Manage writes answer {ok}, {data: …} or a resource; the app ignores the body.
         assertTrue(decode<Ok>("""{"data":{"id":9,"name":"Van 2"}}""").ok)
+    }
+
+    // Operations
+
+    @Test
+    fun programSettingsAndOptions() {
+        val response: ProgramResponse = decode(
+            """
+            {"program":{"id":1,"name":"Demo Summer","cycle":"Summer","city":"New York","year":2026,"first_day":"2026-08-31","duration":60,
+                        "status":"finished","stamp":false,"show_student_scholarships":true,"student_hourly_rate":null,"members":4}}
+            """
+        )
+        assertTrue(response.program.isFinished)
+        assertNull(response.program.studentHourlyRate)
+
+        val options: ProgramOptions = decode("""{"cycles":[{"id":1,"name":"Summer"}],"cities":[]}""")
+        assertEquals("Summer", options.cycles.first().name)
+    }
+
+    @Test
+    fun advancesAndDonations() {
+        val advances: AdvancesResponse = decode(
+            """{"total":40,"pending":1,"advances":[{"id":1,"student":"Sam Student","student_id":3,"description":"Groceries","total":40,"date":"2026-09-17","status":"pending"}]}"""
+        )
+        assertTrue(advances.advances[0].isPending)
+
+        val donations: Donations = decode(
+            """{"total":80,"methods":{"cash":60,"zelle":20},"by_leader":[{"name":"Leo Leader","total":80,"reports":2}],"dailies":[],"has_more":false}"""
+        )
+        assertEquals(20.0, donations.methods[PaymentMethod.ZELLE.key]!!, 0.0)
+    }
+
+    @Test
+    fun applicationDetailMixesTypes() {
+        val detail: ApplicationDetail = decode(
+            """
+            {"application":{"id":1,"name":"Carla Mendez","email":"c@a.test","phone":null,"status":"pending","baptized":true,
+                            "canvassed_before":false,"school":"Andrews University","medication":null,"address":""}}
+            """
+        )
+        assertEquals("Yes", detail.text("baptized"))
+        assertEquals("No", detail.text("canvassed_before"))
+        assertEquals("Andrews University", detail.text("school"))
+        assertNull(detail.text("medication"))
+        assertNull("blank answers are hidden", detail.text("address"))
+        assertNull(detail.text("not_in_the_payload"))
     }
 }

@@ -6,8 +6,12 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import software.facts.app.AppContainer
 import software.facts.app.core.ApiException
 import software.facts.app.core.Program
@@ -66,14 +70,21 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         _state.value = SessionState.SignedIn(api.call { switchProgram(buildJsonObject { put("program_id", program.id) }) }.data)
     }
 
-    suspend fun updateProfile(name: String, lastname: String, phone: String, address: String) {
-        val body = buildJsonObject {
-            put("name", name)
-            put("lastname", lastname)
-            put("phone", phone)
-            put("address", address)
-        }
+    suspend fun updateProfile(body: JsonObject) {
         _state.value = SessionState.SignedIn(api.call { updateMe(body) }.data)
+    }
+
+    suspend fun uploadAvatar(jpeg: ByteArray) {
+        val part = MultipartBody.Part.createFormData("photo", "avatar.jpg", jpeg.toRequestBody("image/jpeg".toMediaType()))
+        _state.value = SessionState.SignedIn(api.call { uploadAvatar(part) }.data)
+    }
+
+    /**
+     * The rest of the app reads the program's status from the user: call this after changing it.
+     * If the current program itself changed (a new one was created), every screen is rebuilt.
+     */
+    suspend fun reloadUser() {
+        runCatching { api.call { me() } }.onSuccess { _state.value = SessionState.SignedIn(it.data) }
     }
 
     suspend fun signOut() {
