@@ -127,7 +127,10 @@ Design notes worth knowing before changing things:
   English on both platforms.
 - Values the server sends as keys (role, payment method, status) are words only in the UI: `Role.labelRes`,
   `PaymentMethod.labelRes` and the helpers in `ui/Labels.kt`. A key this version does not know is shown as it arrived.
-- Push: the token is sent to `POST /devices` after sign-in, on every launch with a session and in `onNewToken`, and
+- Push: verified end to end against the real Firebase project — a denied report reaches the student, a new report
+  reaches the directors, and tapping either opens the right screen. The `updates` channel is IMPORTANCE_HIGH so a
+  notice shows as a banner, as it does on iOS; the importance of a channel is fixed once it exists, so changing it
+  later only affects fresh installs. The token is sent to `POST /devices` after sign-in, on every launch with a session and in `onNewToken`, and
   removed with `DELETE /devices/{token}` *before* the logout request. The notification permission is asked once, after
   signing in. A push carries `data.screen`; `DeepLink.route` maps it to a screen per role and ignores the ones that do
   not apply. Try a tap without Firebase: `adb shell am start -n software.facts.app/.MainActivity --es screen calendar`.

@@ -34,10 +34,14 @@ class PushRegistrar(private val context: Context, private val api: ApiClient, pr
         get() = prefs.getString("registered_token", null)
         set(value) = prefs.edit().putString("registered_token", value).apply()
 
-    /** The channel pushes are posted on. Created up front so the system can use it while the app is not running. */
+    /**
+     * The channel pushes are posted on. Created up front so the system can use it while the app is
+     * not running. HIGH so the notice appears as a banner, the way it does on iOS: these are few
+     * (the server only sends one every 30 minutes per program) and each one asks for a decision.
+     */
     fun createChannel() {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            NotificationChannel(CHANNEL, context.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = context.getString(R.string.channel_updates_description)
             }
         )
