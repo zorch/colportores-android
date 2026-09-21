@@ -213,3 +213,109 @@ data class Donations(
     @Serializable
     data class LeaderTotal(val name: String, val total: Double, val reports: Int)
 }
+
+// Logistics & finance
+
+@Serializable
+data class Flight(
+    val id: Int,
+    val status: String,
+    @SerialName("student_id") val studentId: Int? = null,
+    val student: String? = null,
+    val airline: String,
+    val airport: String,
+    @SerialName("flight_number") val flightNumber: String? = null,
+    @SerialName("flight_type") val flightType: String? = null,
+    val amount: Double = 0.0,
+    // `YYYY-MM-DDTHH:mm`, program local time, or null
+    @SerialName("departure_home") val departureHome: String? = null,
+    @SerialName("arrival_conference") val arrivalConference: String? = null,
+    @SerialName("departure_conference") val departureConference: String? = null,
+    @SerialName("arrival_home") val arrivalHome: String? = null,
+) {
+    val isDone: Boolean get() = status == "done"
+}
+
+@Serializable
+data class FlightsResponse(val flights: List<Flight>)
+
+@Serializable
+data class Rental(
+    val id: Int,
+    @SerialName("van_id") val vanId: Int? = null,
+    val van: String? = null,
+    val customer: String,
+    val location: String,
+    val department: String? = null,
+    val fuel: String? = null,
+    val notes: String? = null,
+    @SerialName("from_date") val fromDate: String,
+    @SerialName("to_date") val toDate: String,
+    val amount: Double = 0.0,
+)
+
+@Serializable
+data class RentalsResponse(val rentals: List<Rental>)
+
+@Serializable
+data class OnlineOrder(
+    val id: Int,
+    val customer: String,
+    val address: String,
+    val books: String,
+    val amount: Double = 0.0,
+    val date: String,
+    @SerialName("tracking_number") val trackingNumber: String? = null,
+)
+
+@Serializable
+data class OrdersResponse(val orders: List<OnlineOrder>)
+
+@Serializable
+data class BankLedger(
+    val total: Double,
+    val methods: Map<String, Double>,
+    val accounts: List<ProgramOptions.Option>,
+    val entries: List<Entry>,
+) {
+    @Serializable
+    data class Entry(val id: Int, val account: String? = null, val method: String? = null, val amount: Double, val date: String)
+}
+
+/** Read-only in the app. `remaining` can be negative. */
+@Serializable
+data class BudgetSummary(
+    val budgeted: Double,
+    val spent: Double,
+    val remaining: Double,
+    val items: List<Item>,
+    val transactions: List<Transaction>,
+) {
+    @Serializable
+    data class Item(val name: String, val budgeted: Double, val spent: Double, val remaining: Double)
+
+    @Serializable
+    data class Transaction(val id: Int, val place: String? = null, val amount: Double, val date: String, val categories: List<String> = emptyList())
+}
+
+/** Read-only in the app: charges and payments posted to students' accounts on the web. */
+@Serializable
+data class StudentAccounts(val charges: Double, val payments: Double, val entries: List<Entry>) {
+    @Serializable
+    data class Entry(
+        val id: Int,
+        val student: String,
+        val account: String? = null,
+        val category: String? = null,
+        val amount: Double,
+        val date: String,
+    ) {
+        val isCharge: Boolean get() = category == "charge"
+    }
+}
+
+@Serializable
+data class ProgramAdvances(val total: Double, val advances: List<Advance>) {
+    @Serializable
+    data class Advance(val id: Int, val description: String, val total: Double, val date: String)
+}

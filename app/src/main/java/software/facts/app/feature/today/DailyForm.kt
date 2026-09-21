@@ -1,16 +1,9 @@
 package software.facts.app.feature.today
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,10 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
@@ -41,7 +30,6 @@ import software.facts.app.ui.LabeledRow
 import software.facts.app.ui.LocalContainer
 import software.facts.app.ui.RowDivider
 import software.facts.app.ui.Section
-import software.facts.app.ui.SectionRow
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -73,7 +61,7 @@ fun DailyForm(mode: DailyFormMode, leaders: List<Person>, onClose: (saved: Boole
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
 
-    val parsed = PaymentMethod.entries.associateWith { parseAmount(amounts[it].orEmpty()) }
+    val parsed = parsedAmounts(amounts)
     val total = parsed.values.sumOf { it ?: 0.0 }
 
     fun save() {
@@ -102,23 +90,7 @@ fun DailyForm(mode: DailyFormMode, leaders: List<Person>, onClose: (saved: Boole
         onCancel = { onClose(false) },
         onSave = ::save,
         // Pinned above the keyboard so the running total stays in view while typing.
-        bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-                SectionRow(Modifier.navigationBarsPadding()) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Total")
-                        if (editing?.status == DailyStatus.ACCEPTED) {
-                            Text(
-                                "Saving sends this report back for review.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    Text(Format.money(total), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        },
+        bottomBar = { TotalBar(total, "Saving sends this report back for review.".takeIf { editing?.status == DailyStatus.ACCEPTED }) },
     ) {
         Section {
             if (editing == null) {
@@ -128,28 +100,7 @@ fun DailyForm(mode: DailyFormMode, leaders: List<Person>, onClose: (saved: Boole
             LeaderRow(leaders, editing?.leader, leaderId) { leaderId = it }
         }
 
-        Section("Donations by payment method") {
-            PaymentMethod.entries.forEachIndexed { index, method ->
-                if (index > 0) RowDivider()
-                SectionRow(verticalPadding = 6.dp) {
-                    Text(method.label, Modifier.weight(1f))
-                    OutlinedTextField(
-                        value = amounts[method].orEmpty(),
-                        onValueChange = { text -> if (text.length <= 10 && text.all { it.isDigit() || it == '.' || it == ',' }) amounts[method] = text },
-                        placeholder = { Text("0.00", Modifier.width(96.dp), textAlign = TextAlign.End) },
-                        prefix = { Text("$") },
-                        isError = parsed[method] == null,
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.End),
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Decimal,
-                            imeAction = if (method == PaymentMethod.entries.last()) ImeAction.Done else ImeAction.Next,
-                        ),
-                        modifier = Modifier.width(150.dp),
-                    )
-                }
-            }
-        }
+        PaymentAmounts("Donations by payment method", amounts)
 
         ErrorText(error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
     }

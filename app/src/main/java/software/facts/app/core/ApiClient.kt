@@ -96,6 +96,28 @@ interface FactsApi {
     @POST("users") suspend fun createUser(@Body body: JsonObject): Ok
     @DELETE("users/{id}") suspend fun deleteUser(@Path("id") id: Int): Ok
 
+    @GET("flights") suspend fun flights(): FlightsResponse
+    @POST("flights") suspend fun createFlight(@Body body: JsonObject): Ok
+    @PATCH("flights/{id}") suspend fun updateFlight(@Path("id") id: Int, @Body body: JsonObject): Ok
+    @POST("flights/{id}/done") suspend fun finishFlight(@Path("id") id: Int): Ok
+    @DELETE("flights/{id}") suspend fun deleteFlight(@Path("id") id: Int): Ok
+    @GET("rentals") suspend fun rentals(): RentalsResponse
+    @POST("rentals") suspend fun createRental(@Body body: JsonObject): Ok
+    @PATCH("rentals/{id}") suspend fun updateRental(@Path("id") id: Int, @Body body: JsonObject): Ok
+    @DELETE("rentals/{id}") suspend fun deleteRental(@Path("id") id: Int): Ok
+    @GET("online-orders") suspend fun onlineOrders(): OrdersResponse
+    @POST("online-orders") suspend fun createOrder(@Body body: JsonObject): Ok
+    @PATCH("online-orders/{id}") suspend fun updateOrder(@Path("id") id: Int, @Body body: JsonObject): Ok
+    @DELETE("online-orders/{id}") suspend fun deleteOrder(@Path("id") id: Int): Ok
+    @GET("finance/bank") suspend fun bankLedger(): BankLedger
+    @POST("finance/bank") suspend fun createDeposit(@Body body: JsonObject): Ok
+    @DELETE("finance/bank/{id}") suspend fun deleteDeposit(@Path("id") id: Int): Ok
+    @GET("finance/budget") suspend fun budget(): BudgetSummary
+    @GET("finance/accounts") suspend fun studentAccounts(): StudentAccounts
+    @GET("finance/program-advances") suspend fun programAdvances(): ProgramAdvances
+    @POST("finance/program-advances") suspend fun createProgramAdvance(@Body body: JsonObject): Ok
+    @DELETE("finance/program-advances/{id}") suspend fun deleteProgramAdvance(@Path("id") id: Int): Ok
+
     // Calendar (all roles)
     @GET("calendar") suspend fun calendar(): AgendaResponse
     @POST("calendar") suspend fun createEvent(@Body body: JsonObject): Ok

@@ -43,6 +43,7 @@ import software.facts.app.ui.Screen
 import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
 import software.facts.app.ui.SubmitForm
+import software.facts.app.ui.SwitchRow
 
 @Composable
 fun InvitationsScreen(isDirector: Boolean, onBack: () -> Unit) {
@@ -158,10 +159,7 @@ private fun InviteForm(isDirector: Boolean, onClose: (saved: Boolean) -> Unit) {
         Section(footer = "FACTS emails them a link to create their account.") {
             ChoiceRow("Role", role, assignableRoles(isDirector)) { role = it ?: "student" }
             RowDivider()
-            SectionRow(verticalPadding = 8.dp) {
-                Text("Add to the current program", Modifier.weight(1f))
-                Switch(checked = addToProgram, onCheckedChange = { addToProgram = it })
-            }
+            SwitchRow("Add to the current program", addToProgram) { addToProgram = it }
         }
     }
 }

@@ -44,6 +44,7 @@ import software.facts.app.core.Format
 import software.facts.app.core.Member
 import software.facts.app.ui.ActionRow
 import software.facts.app.ui.DailyRow
+import software.facts.app.ui.EmptyMessage
 import software.facts.app.ui.ErrorText
 import software.facts.app.ui.LabeledRow
 import software.facts.app.ui.Loadable
@@ -145,19 +146,11 @@ private fun AddPeopleForm(onClose: (saved: Boolean) -> Unit) {
         val candidates = people
         when {
             candidates == null -> Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            candidates.isEmpty() -> Column(
-                Modifier.fillMaxWidth().padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Everyone is in", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    "All the people in your conference already belong to this program. Invite someone new from Invitations.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                )
-            }
+            candidates.isEmpty() -> EmptyMessage(
+                Icons.Default.CheckCircle,
+                "Everyone is in",
+                "All the people in your conference already belong to this program. Invite someone new from Invitations.",
+            )
             else -> Section {
                 candidates.forEachIndexed { index, person ->
                     if (index > 0) RowDivider()

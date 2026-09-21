@@ -46,6 +46,7 @@ import software.facts.app.ui.Screen
 import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
 import software.facts.app.ui.StatusColors
+import software.facts.app.ui.SwitchRow
 import java.time.Instant
 
 /**
@@ -109,15 +110,8 @@ fun LocationScreen(onBack: (() -> Unit)? = null) {
                     "even when FACTS is closed or not in use. A notification stays visible the whole time. " +
                     "Turn it off at any time — sharing stops immediately.",
             ) {
-                SectionRow(verticalPadding = 8.dp) {
-                    Text("Share my location", Modifier.weight(1f))
-                    Switch(
-                        checked = sharing,
-                        enabled = !working,
-                        onCheckedChange = { enabled ->
-                            if (enabled && !hasPermission) disclosing = true else setSharing(enabled)
-                        },
-                    )
+                SwitchRow("Share my location", sharing, enabled = !working) { enabled ->
+                    if (enabled && !hasPermission) disclosing = true else setSharing(enabled)
                 }
             }
 

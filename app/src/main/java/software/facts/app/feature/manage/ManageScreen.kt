@@ -9,15 +9,22 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AirportShuttle
 import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Paid
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.RequestQuote
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolunteerActivism
@@ -57,6 +64,14 @@ fun ManageScreen(onOpen: (screen: String) -> Unit) {
                 HubRow(Icons.Default.Paid, "Scholarships & pay") { onOpen("scholarships") }
                 RowDivider()
                 HubRow(Icons.Default.Payments, "Advances") { onOpen("advances") }
+                RowDivider()
+                HubRow(Icons.Default.AccountBalance, "Bank deposits") { onOpen("bank") }
+                RowDivider()
+                HubRow(Icons.Default.Savings, "Budget") { onOpen("budget") }
+                RowDivider()
+                HubRow(Icons.Default.ReceiptLong, "Student accounts") { onOpen("accounts") }
+                RowDivider()
+                HubRow(Icons.Default.RequestQuote, "Program advances") { onOpen("program-advances") }
             }
             Section("Program") {
                 HubRow(Icons.Default.Tune, "Program settings") { onOpen("program") }
@@ -67,8 +82,15 @@ fun ManageScreen(onOpen: (screen: String) -> Unit) {
                 RowDivider()
                 HubRow(Icons.Default.PieChart, "Analytics") { onOpen("analytics") }
             }
-            Section(footer = "Accounting screens stay on the web for now.") {
-                HubRow(Icons.Default.OpenInBrowser, "Budgets, bank entries and final reports", chevron = false) {
+            Section("Logistics") {
+                HubRow(Icons.Default.Flight, "Flights") { onOpen("flights") }
+                RowDivider()
+                HubRow(Icons.Default.Key, "Van rentals") { onOpen("rentals") }
+                RowDivider()
+                HubRow(Icons.Default.LocalShipping, "Online orders") { onOpen("online-orders") }
+            }
+            Section(footer = "Entering expenses and student charges, final reports and conference settings stay on the web.") {
+                HubRow(Icons.Default.OpenInBrowser, "Expenses, final reports and settings", chevron = false) {
                     uriHandler.openUri("https://facts.software")
                 }
             }

@@ -3,8 +3,9 @@
 Native Kotlin / Jetpack Compose companion to [facts.software](https://facts.software) for canvassing programs, at
 feature parity with the iOS app (`../colportores-ios`): students file daily donation reports and share their location
 in the field; leaders and directors get the dashboard, the daily report, the review queue, the live map and
-**Manage** — members, invitations, applications, conference users, donations, scholarships & pay, advances, program
-settings, books & inventory, vans and analytics from the phone. Everyone gets a profile photo, the full web profile,
+**Manage** in four sections — Team (members, invitations, applications, conference users), Money (donations,
+scholarships & pay, advances, bank deposits, budget, student accounts, program advances), Program (settings, books &
+inventory, vans, analytics) and Logistics (flights, van rentals, online orders). Everyone gets a profile photo, the full web profile,
 their calendar and (when the director publishes it) their own scholarship under **Account**.
 
 - **API contract:** `../colportores/docs/MOBILE_API.md` · **Plan, Google Play checklist:** `../colportores/docs/MOBILE_APPS_PLAN.md` §4
@@ -48,7 +49,8 @@ adb shell am start -n software.facts.app/.MainActivity \
 adb exec-out screencap -p > map.png
 ```
 For managers tab 3 is Manage; add `--es facts_screen <screen>` to open one of its screens (`members`, `invitations`,
-`applications`, `users`, `donations`, `scholarships`, `advances`, `program`, `books`, `vans`, `analytics`) or an Account
+`applications`, `users`, `donations`, `scholarships`, `advances`, `bank`, `budget`, `accounts`, `program-advances`,
+`program`, `books`, `vans`, `analytics`, `flights`, `rentals`, `online-orders`) or an Account
 one (`account/profile`, `account/calendar`, `account/scholarship`).
 
 ## Release
@@ -77,7 +79,8 @@ app/src/main/java/software/facts/app/
   location/  LocationService (foreground service), LocationTracker (protocol), PingQueue (Room)
   feature/   login, today (+DailyForm, BooksForm), reports, dashboard, dailyreport (+Pending), livemap, location, account,
              manage (hub + one file per screen), account (+Avatar, Profile, Calendar, MyScholarship, Programs)
-  ui/        theme and the shared pieces: Loadable, Section rows, StatTile, BarChart, FormDialog / SubmitForm
+  ui/        theme and the shared pieces: Loadable, Section rows, StatTile, BarChart, FormDialog / SubmitForm,
+             CrudScreen (list → tap to edit → delete → "+"), pickers
 ```
 
 Design notes worth knowing before changing things:
@@ -95,6 +98,10 @@ Design notes worth knowing before changing things:
 - Manage forms all go through `SubmitForm` (iOS: `FormSubmitter`): Save disabled while saving or invalid → the server's
   message on failure → close and reload the originating list on success. Scholarship numbers are **display only**: they
   come from the server's `ScholarshipCalculator`; never recompute them in the app.
+- Most Manage lists are one `CrudScreen`: give it the load, the row, the delete call and the form. Budget and Student
+  accounts are read-only on purpose (entered on the web): do not add create buttons there.
+- `EmptyState` fills a screen and scrolls (so pull-to-refresh works); inside a screen that already scrolls use
+  `EmptyMessage`, because nesting one scrollable in another crashes Compose.
 - The profile photo uses the system Photo Picker (`PickVisualMedia`), which needs no permission: do not add
   `READ_MEDIA_IMAGES`. The image is reduced to 1024 px JPEG before upload.
 - Locally, profile photos only display if the API stores them on the public disk: start `artisan serve` with

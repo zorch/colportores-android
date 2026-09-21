@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -88,7 +89,7 @@ fun <T> Loadable(
     }
 }
 
-/** Scrollable so pull-to-refresh still works on an empty screen. */
+/** Fills the screen. Scrollable so pull-to-refresh still works on an empty screen. */
 @Composable
 fun EmptyState(
     icon: ImageVector,
@@ -98,8 +99,24 @@ fun EmptyState(
     action: @Composable () -> Unit = {},
 ) {
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) { EmptyMessage(icon, title, description, action = action) }
+}
+
+/** The same message as a plain block, for screens that already scroll (a scrollable inside another one crashes). */
+@Composable
+fun EmptyMessage(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier,
+    action: @Composable () -> Unit = {},
+) {
+    Column(
+        modifier.fillMaxWidth().padding(32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.padding(bottom = 4.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

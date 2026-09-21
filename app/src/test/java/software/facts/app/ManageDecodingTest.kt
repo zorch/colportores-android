@@ -8,13 +8,20 @@ import software.facts.app.core.AdvancesResponse
 import software.facts.app.core.Analytics
 import software.facts.app.core.ApiClient
 import software.facts.app.core.ApplicationDetail
+import software.facts.app.core.BankLedger
+import software.facts.app.core.BudgetSummary
 import software.facts.app.core.CandidatesResponse
 import software.facts.app.core.Donations
+import software.facts.app.core.FlightsResponse
 import software.facts.app.core.MemberDetail
 import software.facts.app.core.Ok
+import software.facts.app.core.OrdersResponse
 import software.facts.app.core.PaymentMethod
+import software.facts.app.core.ProgramAdvances
 import software.facts.app.core.ProgramOptions
 import software.facts.app.core.ProgramResponse
+import software.facts.app.core.RentalsResponse
+import software.facts.app.core.StudentAccounts
 import software.facts.app.core.StockResponse
 import software.facts.app.core.VansResponse
 
@@ -119,5 +126,59 @@ class ManageDecodingTest {
         assertNull(detail.text("medication"))
         assertNull("blank answers are hidden", detail.text("address"))
         assertNull(detail.text("not_in_the_payload"))
+    }
+
+    // Logistics & finance
+
+    @Test
+    fun logistics() {
+        val flights: FlightsResponse = decode(
+            """
+            {"flights":[{"id":1,"status":"created","student_id":4,"student":"Sofia Student","leader_id":null,"leader":null,"airline":"Delta","airport":"JFK",
+                         "flight_number":"DL 482","flight_type":"roundtrip","school":"","amount":380,"insurance":null,"departure_home":null,
+                         "arrival_conference":null,"departure_conference":"2026-10-02T14:30","arrival_home":"2026-10-02T18:05"}]}
+            """
+        )
+        assertTrue(!flights.flights[0].isDone)
+
+        val rentals: RentalsResponse = decode(
+            """
+            {"rentals":[{"id":1,"status":"approved","van_id":1,"van":"Van 1","customer":"Youth dept","location":"Orlando","department":null,"fuel":null,
+                         "notes":null,"from_date":"2026-10-03","to_date":"2026-10-05","amount":180}]}
+            """
+        )
+        assertEquals("Van 1", rentals.rentals[0].van)
+
+        val orders: OrdersResponse = decode(
+            """{"orders":[{"id":1,"status":"created","customer":"Mary","address":"1 Main","books":"2 GC","amount":38,"date":"2026-09-20","tracking_number":null}]}"""
+        )
+        assertNull(orders.orders[0].trackingNumber)
+    }
+
+    @Test
+    fun finance() {
+        val bank: BankLedger = decode(
+            """
+            {"total":620.5,"methods":{"cash":500,"check":120.5},"accounts":[{"id":1,"name":"Bank of America"}],
+             "entries":[{"id":2,"account":"Bank of America","method":"check","amount":120.5,"date":"2026-09-20"}]}
+            """
+        )
+        assertEquals("Check", PaymentMethod.label(bank.entries[0].method!!))
+
+        val budget: BudgetSummary = decode(
+            """
+            {"budgeted":1500,"spent":240,"remaining":1260,"items":[{"name":"Gas","budgeted":500,"spent":560,"remaining":-60}],
+             "transactions":[{"id":1,"place":null,"amount":240,"date":"2026-06-10","categories":["Food"]}]}
+            """
+        )
+        assertTrue(budget.items[0].remaining < 0)
+
+        val accounts: StudentAccounts = decode(
+            """{"charges":75,"payments":0,"entries":[{"id":1,"student":"Sam","account":"Theme Park","category":"charge","amount":75,"date":"2026-09-10"}]}"""
+        )
+        assertTrue(accounts.entries[0].isCharge)
+
+        val advances: ProgramAdvances = decode("""{"total":2000,"advances":[{"id":1,"description":"Start-up cash","total":2000,"date":"2026-09-01"}]}""")
+        assertEquals(2000.0, advances.total, 0.0)
     }
 }

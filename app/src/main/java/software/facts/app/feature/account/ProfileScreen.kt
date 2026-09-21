@@ -41,6 +41,7 @@ import software.facts.app.ui.RowDivider
 import software.facts.app.ui.Screen
 import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
+import software.facts.app.ui.SwitchRow
 import java.time.LocalDate
 
 /** Delivery types that mean "hand it over at a place"; every other type is a bank transfer. */
@@ -134,10 +135,7 @@ fun ProfileScreen(user: User, session: SessionViewModel, onBack: () -> Unit) {
             FormField("Phone", phone, { phone = it }, KeyboardType.Phone, KeyboardCapitalization.None)
             FormField("Address", address, { address = it }, capitalization = KeyboardCapitalization.Words)
             Section {
-                SectionRow(verticalPadding = 8.dp) {
-                    Text("Birthdate", Modifier.weight(1f))
-                    Switch(checked = hasBirthdate, onCheckedChange = { hasBirthdate = it })
-                }
+                SwitchRow("Birthdate", hasBirthdate) { hasBirthdate = it }
                 if (hasBirthdate) {
                     RowDivider()
                     DateRow("Born", birthdate) { birthdate = it }

@@ -47,14 +47,21 @@ import software.facts.app.feature.manage.AdvancesScreen
 import software.facts.app.feature.manage.AnalyticsScreen
 import software.facts.app.feature.manage.ApplicationDetailScreen
 import software.facts.app.feature.manage.ApplicationsScreen
+import software.facts.app.feature.manage.BankDepositsScreen
 import software.facts.app.feature.manage.BooksScreen
+import software.facts.app.feature.manage.BudgetScreen
+import software.facts.app.feature.manage.FlightsScreen
 import software.facts.app.feature.manage.DonationsScreen
 import software.facts.app.feature.manage.InvitationsScreen
 import software.facts.app.feature.manage.ManageScreen
 import software.facts.app.feature.manage.MemberDetailScreen
 import software.facts.app.feature.manage.MembersScreen
+import software.facts.app.feature.manage.OnlineOrdersScreen
+import software.facts.app.feature.manage.ProgramAdvancesScreen
+import software.facts.app.feature.manage.RentalsScreen
 import software.facts.app.feature.manage.ProgramSettingsScreen
 import software.facts.app.feature.manage.ScholarshipsScreen
+import software.facts.app.feature.manage.StudentAccountsScreen
 import software.facts.app.feature.manage.UsersScreen
 import software.facts.app.feature.manage.VansScreen
 import software.facts.app.feature.reports.MyReportsScreen
@@ -172,6 +179,13 @@ private fun NavGraphBuilder.managerScreens(isDirector: Boolean, session: Session
     composable("manage/donations") { DonationsScreen(onBack = nav::popBackStack) }
     composable("manage/advances") { AdvancesScreen(isDirector, onBack = nav::popBackStack) }
     composable("manage/users") { UsersScreen(isDirector, onBack = nav::popBackStack) }
+    composable("manage/flights") { FlightsScreen(onBack = nav::popBackStack) }
+    composable("manage/rentals") { RentalsScreen(onBack = nav::popBackStack) }
+    composable("manage/online-orders") { OnlineOrdersScreen(onBack = nav::popBackStack) }
+    composable("manage/bank") { BankDepositsScreen(onBack = nav::popBackStack) }
+    composable("manage/budget") { BudgetScreen(onBack = nav::popBackStack) }
+    composable("manage/accounts") { StudentAccountsScreen(onBack = nav::popBackStack) }
+    composable("manage/program-advances") { ProgramAdvancesScreen(onBack = nav::popBackStack) }
     composable("manage/applications") { entry ->
         val changed by entry.savedStateHandle.getStateFlow("changed", false).collectAsState()
         ApplicationsScreen(

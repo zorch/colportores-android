@@ -87,6 +87,7 @@ fun SubmitForm(
     canSave: Boolean,
     onClose: (saved: Boolean) -> Unit,
     save: suspend FactsApi.() -> Unit,
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val api = LocalContainer.current.api
@@ -110,6 +111,7 @@ fun SubmitForm(
                 }
             }
         },
+        bottomBar = bottomBar,
         content = content,
     )
 

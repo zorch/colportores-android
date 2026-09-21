@@ -54,6 +54,7 @@ import software.facts.app.ui.Screen
 import software.facts.app.ui.Section
 import software.facts.app.ui.SectionRow
 import software.facts.app.ui.SubmitForm
+import software.facts.app.ui.SwitchRow
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -108,17 +109,17 @@ fun ProgramSettingsScreen(isDirector: Boolean, session: SessionViewModel, onBack
                 }
 
                 Section(footer = "Closing a program stops new reports, advances and inventory changes. It can be reopened.") {
-                    ToggleRow("Program is open", !program.isFinished, isDirector && !saving) {
+                    SwitchRow("Program is open", !program.isFinished, isDirector && !saving) {
                         save(buildJsonObject { put("status", if (it) "active" else "finished") })
                     }
                 }
 
                 Section {
-                    ToggleRow("Students can see their scholarship", program.showStudentScholarships, isDirector && !saving) {
+                    SwitchRow("Students can see their scholarship", program.showStudentScholarships, isDirector && !saving) {
                         save(buildJsonObject { put("show_student_scholarships", it) })
                     }
                     RowDivider()
-                    ToggleRow("Stamp on reports", program.stamp, isDirector && !saving) { save(buildJsonObject { put("stamp", it) }) }
+                    SwitchRow("Stamp on reports", program.stamp, isDirector && !saving) { save(buildJsonObject { put("stamp", it) }) }
                     RowDivider()
                     val rate = program.studentHourlyRate
                     if (isDirector) {
@@ -140,14 +141,6 @@ fun ProgramSettingsScreen(isDirector: Boolean, session: SessionViewModel, onBack
     }
 
     if (creating) NewProgramForm(session) { creating = false }
-}
-
-@Composable
-private fun ToggleRow(title: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
-    SectionRow(verticalPadding = 8.dp) {
-        Text(title, Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
-    }
 }
 
 @Composable
