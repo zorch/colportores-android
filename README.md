@@ -3,7 +3,9 @@
 Native Kotlin / Jetpack Compose companion to [facts.software](https://facts.software) for canvassing programs, at
 feature parity with the iOS app (`../colportores-ios`): students file daily donation reports and share their location
 in the field; leaders and directors get the dashboard, the daily report, the review queue, the live map and
-**Manage** — members, invitations, scholarships & pay, books & inventory, vans and analytics from the phone.
+**Manage** — members, invitations, applications, conference users, donations, scholarships & pay, advances, program
+settings, books & inventory, vans and analytics from the phone. Everyone gets a profile photo, the full web profile,
+their calendar and (when the director publishes it) their own scholarship under **Account**.
 
 - **API contract:** `../colportores/docs/MOBILE_API.md` · **Plan, Google Play checklist:** `../colportores/docs/MOBILE_APPS_PLAN.md` §4
 - minSdk 26, target/compile SDK 37. Compose + Material 3, Navigation-Compose, ViewModel + StateFlow, Retrofit + OkHttp +
@@ -45,7 +47,9 @@ adb shell am start -n software.facts.app/.MainActivity \
   --es facts_email leader@demo.test --es facts_password password --ei facts_tab 2
 adb exec-out screencap -p > map.png
 ```
-For managers tab 3 is Manage; add `--es facts_screen members|invitations|scholarships|books|vans|analytics` to open one of its screens.
+For managers tab 3 is Manage; add `--es facts_screen <screen>` to open one of its screens (`members`, `invitations`,
+`applications`, `users`, `donations`, `scholarships`, `advances`, `program`, `books`, `vans`, `analytics`) or an Account
+one (`account/profile`, `account/calendar`, `account/scholarship`).
 
 ## Release
 
@@ -72,7 +76,7 @@ app/src/main/java/software/facts/app/
   session/   SessionViewModel: Loading / SignedOut / Unreachable / SignedIn(user)
   location/  LocationService (foreground service), LocationTracker (protocol), PingQueue (Room)
   feature/   login, today (+DailyForm, BooksForm), reports, dashboard, dailyreport (+Pending), livemap, location, account,
-             manage (hub, Members, Invitations, Scholarships, Books, Vans, Analytics)
+             manage (hub + one file per screen), account (+Avatar, Profile, Calendar, MyScholarship, Programs)
   ui/        theme and the shared pieces: Loadable, Section rows, StatTile, BarChart, FormDialog / SubmitForm
 ```
 
@@ -91,5 +95,10 @@ Design notes worth knowing before changing things:
 - Manage forms all go through `SubmitForm` (iOS: `FormSubmitter`): Save disabled while saving or invalid → the server's
   message on failure → close and reload the originating list on success. Scholarship numbers are **display only**: they
   come from the server's `ScholarshipCalculator`; never recompute them in the app.
+- The profile photo uses the system Photo Picker (`PickVisualMedia`), which needs no permission: do not add
+  `READ_MEDIA_IMAGES`. The image is reduced to 1024 px JPEG before upload.
+- Locally, profile photos only display if the API stores them on the public disk: start `artisan serve` with
+  `FILESYSTEM_DISK=public` (and run `php artisan storage:link` once). A local Laravel calls itself `localhost`;
+  `ApiClient.resolveImageUrl` points those URLs back at the API host so an emulator can load them.
 - No `BOOT_COMPLETED` in v1 (iOS does not survive a reboot either): tracking resumes the next time the app is opened.
   Aggressive OEM battery savers can kill the service — the notification disappears when that happens.

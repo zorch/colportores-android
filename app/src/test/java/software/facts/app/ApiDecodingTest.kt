@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import software.facts.app.core.AgendaEvent
+import software.facts.app.core.AgendaResponse
 import software.facts.app.core.ApiClient
 import software.facts.app.core.Daily
 import software.facts.app.core.Dashboard
@@ -13,6 +15,7 @@ import software.facts.app.core.LoginResponse
 import software.facts.app.core.PaymentMethod
 import software.facts.app.core.Role
 import software.facts.app.core.Trail
+import software.facts.app.core.User
 
 /**
  * Payloads copied from the Laravel API (tests/Feature/MobileApiTest.php) and shared with
@@ -78,5 +81,48 @@ class ApiDecodingTest {
     fun laravelValidationErrorSurfacesFirstFieldMessage() {
         val body = """{"message":"The given data was invalid.","errors":{"email":["These credentials do not match our records."]}}"""
         assertEquals("These credentials do not match our records.", ApiClient.message(body, 422))
+    }
+
+    // Student batch
+
+    @Test
+    fun userProfileAndOlderPayloadsWithoutIt() {
+        val me: Envelope<User> = decode(
+            """
+            {"data":{"id":7,"name":"Ana","lastname":"Ruiz","full_name":"Ana Ruiz","email":"a@b.c","phone":null,"address":null,"role":"student",
+                     "current_program":{"id":1,"name":"S","cycle":"1","year":2026,"status":"active","first_day":"2026-06-01","duration":60,"scholarships_visible":true},
+                     "avatar_url":"/storage/users/7/abc_medium.jpg",
+                     "profile":{"birthdate":"2004-05-06","gender":"f","us_resident":false,"insurance":"yes_us","university":null,"banking_information":null,
+                                "delivery_place_type":"home","delivery_place":null,"delivery_address":null,"delivery_notes":null,"holder_name":null,
+                                "holder_address":null,"holder_bank":"Chase","holder_account":null,"holder_routing":null,"holder_notes":null}}}
+            """
+        )
+        assertEquals(false, me.data.profile?.usResident)
+        assertEquals("Chase", me.data.profile?.holderBank)
+        assertEquals(true, me.data.currentProgram?.scholarshipsVisible)
+
+        // A server that has not deployed this batch yet omits the new keys: the app must still sign in.
+        val old: Envelope<User> = decode(
+            """{"data":{"id":7,"name":"Ana","lastname":null,"full_name":"Ana","email":"a@b.c","phone":null,"address":null,"role":"leader","current_program":null}}"""
+        )
+        assertNull(old.data.profile)
+        assertNull(old.data.avatarUrl)
+    }
+
+    @Test
+    fun agendaEventDates() {
+        val agenda: AgendaResponse =
+            decode("""{"events":[{"id":1,"title":"Team meeting","start":"2026-09-21T09:00","end":"2026-09-21T10:30","mine":false}]}""")
+        val event = agenda.events.first()
+        assertEquals(90, java.time.Duration.between(event.startsAt, event.endsAt).toMinutes())
+        assertEquals("2026-09-21T09:00", AgendaEvent.apiString(event.startsAt!!))
+    }
+
+    @Test
+    fun imageUrlsReachTheServerFromADevice() {
+        val api = "http://10.0.2.2:8000"
+        assertEquals("$api/storage/users/7/a.jpg", ApiClient.resolveImageUrl("/storage/users/7/a.jpg", api))
+        assertEquals("$api/storage/users/7/a.jpg", ApiClient.resolveImageUrl("http://localhost:8000/storage/users/7/a.jpg", api))
+        assertEquals("https://facts.software/storage/a.jpg", ApiClient.resolveImageUrl("https://facts.software/storage/a.jpg", api))
     }
 }

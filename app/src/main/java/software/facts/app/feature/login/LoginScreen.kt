@@ -15,12 +15,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,10 +44,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import software.facts.app.ScriptedLaunch
 import software.facts.app.core.ApiException
 import software.facts.app.session.SessionViewModel
 import software.facts.app.ui.ErrorText
+import software.facts.app.ui.LocalContainer
+import software.facts.app.ui.MessageDialog
 
 @Composable
 fun LoginScreen(session: SessionViewModel, script: ScriptedLaunch) {
@@ -53,6 +59,9 @@ fun LoginScreen(session: SessionViewModel, script: ScriptedLaunch) {
     var password by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var working by remember { mutableStateOf(false) }
+    var resetting by remember { mutableStateOf(false) }
+    var resetMessage by remember { mutableStateOf<String?>(null) }
+    val api = LocalContainer.current.api
     val scope = rememberCoroutineScope()
 
     fun signIn() {
@@ -125,6 +134,8 @@ fun LoginScreen(session: SessionViewModel, script: ScriptedLaunch) {
             if (working) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp) else Text("Sign in")
         }
 
+        TextButton(onClick = { resetting = true }) { Text("Forgot password?") }
+
         Text(
             "Accounts are created by invitation from your program director.",
             style = MaterialTheme.typography.bodySmall,
@@ -132,6 +143,49 @@ fun LoginScreen(session: SessionViewModel, script: ScriptedLaunch) {
             textAlign = TextAlign.Center,
         )
     }
+
+    if (resetting) {
+        ResetPasswordDialog(email, onDismiss = { resetting = false }) { address ->
+            resetting = false
+            scope.launch {
+                try {
+                    resetMessage = api.call { forgotPassword(buildJsonObject { put("email", address) }) }.message
+                } catch (e: ApiException) {
+                    error = e.message
+                }
+            }
+        }
+    }
+    MessageDialog("Check your email", resetMessage) { resetMessage = null }
+}
+
+/** Asks for the email and lets the server answer: it never reveals whether the account exists. */
+@Composable
+private fun ResetPasswordDialog(initialEmail: String, onDismiss: () -> Unit, onSend: (String) -> Unit) {
+    var email by remember { mutableStateOf(initialEmail) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Reset your password") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("We'll email you a link to choose a new password on the FACTS website.")
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    label = { Text("Email") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        keyboardType = KeyboardType.Email,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = { TextButton(enabled = "@" in email, onClick = { onSend(email.trim()) }) { Text("Send link") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 /** A scripted login runs once per process, not again after signing out. */

@@ -34,6 +34,8 @@ import androidx.navigation.compose.rememberNavController
 import software.facts.app.core.Role
 import software.facts.app.core.User
 import software.facts.app.feature.account.AccountScreen
+import software.facts.app.feature.account.CalendarScreen
+import software.facts.app.feature.account.MyScholarshipScreen
 import software.facts.app.feature.account.ProfileScreen
 import software.facts.app.feature.account.ProgramsScreen
 import software.facts.app.feature.dailyreport.DailyReportScreen
@@ -86,7 +88,11 @@ fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScre
 
     // Scripted launches can open a Manage screen directly (facts_screen=members|invitations|applications|users|donations|scholarships|advances|program|books|vans|analytics).
     LaunchedEffect(Unit) {
-        if (initialScreen != null && user.role.managesProgram) nav.navigate("manage/$initialScreen")
+        when {
+            initialScreen == null -> {}
+            initialScreen.startsWith("account/") -> nav.navigate(initialScreen)
+            user.role.managesProgram -> nav.navigate("manage/$initialScreen")
+        }
     }
 
     Scaffold(
@@ -113,6 +119,8 @@ fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScre
             composable(accountTab.route) { AccountScreen(user, session, onNavigate = nav::navigate) }
             composable("account/profile") { ProfileScreen(user, session, onBack = nav::popBackStack) }
             composable("account/programs") { ProgramsScreen(user.currentProgram?.id, session, onBack = nav::popBackStack) }
+            composable("account/calendar") { CalendarScreen(canInvite = user.role.managesProgram, onBack = nav::popBackStack) }
+            composable("account/scholarship") { MyScholarshipScreen(onBack = nav::popBackStack) }
             composable("account/location") { LocationScreen(onBack = nav::popBackStack) }
         }
     }

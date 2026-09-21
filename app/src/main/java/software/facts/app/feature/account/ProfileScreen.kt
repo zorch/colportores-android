@@ -1,53 +1,110 @@
 package software.facts.app.feature.account
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import software.facts.app.core.ApiException
+import software.facts.app.core.Format
+import software.facts.app.core.ProfileOptions
 import software.facts.app.core.User
+import software.facts.app.core.UserProfile
 import software.facts.app.session.SessionViewModel
+import software.facts.app.ui.ChoiceRow
+import software.facts.app.ui.DateRow
 import software.facts.app.ui.ErrorText
+import software.facts.app.ui.FormField
+import software.facts.app.ui.LocalContainer
+import software.facts.app.ui.RowDivider
 import software.facts.app.ui.Screen
+import software.facts.app.ui.Section
+import software.facts.app.ui.SectionRow
+import java.time.LocalDate
 
+/** Delivery types that mean "hand it over at a place"; every other type is a bank transfer. */
+private val placeDeliveries = setOf("institution", "home")
+
+/** What PATCH /me receives. Cleared choices travel as null, cleared texts as "" — the same payload the iOS app sends. */
+internal fun profilePayload(
+    name: String,
+    lastname: String,
+    phone: String,
+    address: String,
+    birthdate: LocalDate?,
+    profile: UserProfile,
+): JsonObject {
+    fun choice(value: String?): JsonElement = value?.let(::JsonPrimitive) ?: JsonNull
+    fun text(value: String?): JsonElement = JsonPrimitive(value?.trim().orEmpty())
+
+    return JsonObject(buildMap {
+        put("name", text(name))
+        put("lastname", text(lastname))
+        put("phone", text(phone))
+        put("address", text(address))
+        put("birthdate", choice(birthdate?.let(Format::apiDay)))
+        put("gender", choice(profile.gender))
+        put("insurance", choice(profile.insurance))
+        put("university", choice(profile.university))
+        put("delivery_place_type", choice(profile.deliveryPlaceType))
+        put("banking_information", text(profile.bankingInformation))
+        put("delivery_place", text(profile.deliveryPlace))
+        put("delivery_address", text(profile.deliveryAddress))
+        put("delivery_notes", text(profile.deliveryNotes))
+        put("holder_name", text(profile.holderName))
+        put("holder_address", text(profile.holderAddress))
+        put("holder_bank", text(profile.holderBank))
+        put("holder_account", text(profile.holderAccount))
+        put("holder_routing", text(profile.holderRouting))
+        put("holder_notes", text(profile.holderNotes))
+        // Unanswered stays unanswered: the key is only sent once the user picked one.
+        profile.usResident?.let { put("us_resident", JsonPrimitive(it)) }
+    })
+}
+
+/** The whole web profile: personal data, school and insurance, and where the scholarship is sent. */
 @Composable
 fun ProfileScreen(user: User, session: SessionViewModel, onBack: () -> Unit) {
-    var name by rememberSaveable { mutableStateOf(user.name.orEmpty()) }
-    var lastname by rememberSaveable { mutableStateOf(user.lastname.orEmpty()) }
-    var phone by rememberSaveable { mutableStateOf(user.phone.orEmpty()) }
-    var address by rememberSaveable { mutableStateOf(user.address.orEmpty()) }
+    val api = LocalContainer.current.api
+    val scope = rememberCoroutineScope()
+    val options by produceState<ProfileOptions?>(null) { value = runCatching { api.call { profileOptions() } }.getOrNull() }
+
+    var name by remember { mutableStateOf(user.name.orEmpty()) }
+    var lastname by remember { mutableStateOf(user.lastname.orEmpty()) }
+    var phone by remember { mutableStateOf(user.phone.orEmpty()) }
+    var address by remember { mutableStateOf(user.address.orEmpty()) }
+    var p by remember { mutableStateOf(user.profile ?: UserProfile()) }
+    var hasBirthdate by remember { mutableStateOf(p.birthdate != null) }
+    var birthdate by remember { mutableStateOf(p.birthdate?.let(Format::date) ?: LocalDate.now().minusYears(20)) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+
+    // Keeps a school that is no longer in the list selectable instead of silently dropping it.
+    val schools = (listOfNotNull(p.university?.takeIf { it.isNotEmpty() }) + options?.universities.orEmpty()).distinct()
 
     Screen(
-        "Contact details",
+        "Profile",
         onBack = onBack,
         actions = {
             TextButton(
@@ -57,12 +114,7 @@ fun ProfileScreen(user: User, session: SessionViewModel, onBack: () -> Unit) {
                     error = null
                     scope.launch {
                         try {
-                            session.updateProfile(buildJsonObject {
-                                put("name", name.trim())
-                                put("lastname", lastname.trim())
-                                put("phone", phone.trim())
-                                put("address", address.trim())
-                            })
+                            session.updateProfile(profilePayload(name, lastname, phone, address, birthdate.takeIf { hasBirthdate }, p))
                             onBack()
                         } catch (e: ApiException) {
                             error = e.message
@@ -73,35 +125,83 @@ fun ProfileScreen(user: User, session: SessionViewModel, onBack: () -> Unit) {
             ) { Text("Save") }
         },
     ) { padding ->
-        Column(
-            Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Field("Name", name, ContentType.PersonFirstName, KeyboardCapitalization.Words) { name = it }
-            Field("Last name", lastname, ContentType.PersonLastName, KeyboardCapitalization.Words) { lastname = it }
-            Field("Phone", phone, ContentType.PhoneNumber, keyboardType = KeyboardType.Phone) { phone = it }
-            Field("Address", address, ContentType.AddressStreet, KeyboardCapitalization.Words, imeAction = ImeAction.Done) { address = it }
-            ErrorText(error)
+        Column(Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            ErrorText(error, Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+
+            Header("Personal")
+            FormField("Name", name, { name = it }, capitalization = KeyboardCapitalization.Words)
+            FormField("Last name", lastname, { lastname = it }, capitalization = KeyboardCapitalization.Words)
+            FormField("Phone", phone, { phone = it }, KeyboardType.Phone, KeyboardCapitalization.None)
+            FormField("Address", address, { address = it }, capitalization = KeyboardCapitalization.Words)
+            Section {
+                SectionRow(verticalPadding = 8.dp) {
+                    Text("Birthdate", Modifier.weight(1f))
+                    Switch(checked = hasBirthdate, onCheckedChange = { hasBirthdate = it })
+                }
+                if (hasBirthdate) {
+                    RowDivider()
+                    DateRow("Born", birthdate) { birthdate = it }
+                }
+                RowDivider()
+                ChoiceRow("Gender", p.gender, listOf("m" to "Male", "f" to "Female"), none = true) { p = p.copy(gender = it) }
+            }
+
+            Header("School & insurance")
+            Section {
+                ChoiceRow("School", p.university, schools.map { it to it }, none = true) { p = p.copy(university = it) }
+                RowDivider()
+                ChoiceRow(
+                    "Immigration status",
+                    p.usResident,
+                    listOf(true to "US citizen or permanent resident", false to "Student, tourist or other visa"),
+                ) { p = p.copy(usResident = it) }
+                RowDivider()
+                ChoiceRow("Health insurance", p.insurance, options?.insurance.orEmpty().map { it.value to it.label }, none = true) { p = p.copy(insurance = it) }
+            }
+            ProfileField("Student ID / banking reference", p.bankingInformation) { p = p.copy(bankingInformation = it) }
+
+            Header("Where to send my scholarship")
+            Section {
+                ChoiceRow("Delivery", p.deliveryPlaceType, options?.deliveryPlaceTypes.orEmpty().map { it.value to it.label }, none = true) {
+                    p = p.copy(deliveryPlaceType = it)
+                }
+            }
+            when (p.deliveryPlaceType) {
+                null -> {}
+                in placeDeliveries -> {
+                    ProfileField("Place name", p.deliveryPlace) { p = p.copy(deliveryPlace = it) }
+                    ProfileField("Place address", p.deliveryAddress) { p = p.copy(deliveryAddress = it) }
+                    ProfileField("Notes", p.deliveryNotes, ImeAction.Done) { p = p.copy(deliveryNotes = it) }
+                }
+                else -> {
+                    ProfileField("Account holder", p.holderName) { p = p.copy(holderName = it) }
+                    ProfileField("Holder address", p.holderAddress) { p = p.copy(holderAddress = it) }
+                    ProfileField("Bank", p.holderBank) { p = p.copy(holderBank = it) }
+                    ProfileField("Account number", p.holderAccount, keyboardType = KeyboardType.Number) { p = p.copy(holderAccount = it) }
+                    ProfileField("Routing number", p.holderRouting, keyboardType = KeyboardType.Number) { p = p.copy(holderRouting = it) }
+                    ProfileField("Notes", p.holderNotes, ImeAction.Done) { p = p.copy(holderNotes = it) }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun Field(
-    label: String,
-    value: String,
-    type: ContentType,
-    capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
-    keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Next,
-    onChange: (String) -> Unit,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = capitalization, keyboardType = keyboardType, imeAction = imeAction),
-        modifier = Modifier.fillMaxWidth().semantics { contentType = type },
+private fun Header(title: String) {
+    Text(
+        title,
+        Modifier.padding(start = 20.dp, top = 16.dp, bottom = 2.dp),
+        style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
+
+/** Bank and place details: never autocorrected or capitalized for the user. */
+@Composable
+private fun ProfileField(
+    label: String,
+    value: String?,
+    imeAction: ImeAction = ImeAction.Next,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    onChange: (String) -> Unit,
+) = FormField(label, value.orEmpty(), onChange, keyboardType, KeyboardCapitalization.None, imeAction)

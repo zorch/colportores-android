@@ -145,17 +145,26 @@ class ApiClient(private val tokens: TokenStore) {
         throw ApiException(0, "Unexpected response from the server.")
     }
 
-    /** Bytes of an image the API points to (profile photos). Relative URLs are resolved against the server. */
+    /** Bytes of an image the API points to (profile photos). */
     suspend fun image(url: String): ByteArray? = withContext(Dispatchers.IO) {
         runCatching {
-            val absolute = if (url.startsWith("/")) BuildConfig.API_BASE_URL + url else url
-            http.newCall(Request.Builder().url(absolute).build()).execute().use { response ->
+            http.newCall(Request.Builder().url(resolveImageUrl(url, BuildConfig.API_BASE_URL)).build()).execute().use { response ->
                 if (response.isSuccessful) response.body.bytes() else null
             }
         }.getOrNull()
     }
 
     companion object {
+        /**
+         * Relative URLs hang off the server. A local Laravel also calls itself "localhost", which from
+         * an emulator or a phone is the device itself: those are pointed back at the API's host.
+         */
+        internal fun resolveImageUrl(url: String, apiBaseUrl: String): String {
+            if (url.startsWith("/")) return apiBaseUrl + url
+            val local = Regex("^https?://(localhost|127\\.0\\.0\\.1)(:\\d+)?(?=/|$)")
+            return local.replace(url, apiBaseUrl)
+        }
+
         val json = Json {
             ignoreUnknownKeys = true
             explicitNulls = false

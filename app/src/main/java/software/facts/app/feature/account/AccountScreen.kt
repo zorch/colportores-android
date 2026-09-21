@@ -28,6 +28,7 @@ import software.facts.app.ui.NavigationRow
 import software.facts.app.ui.RowDivider
 import software.facts.app.ui.Screen
 import software.facts.app.ui.Section
+import software.facts.app.ui.SectionRow
 
 @Composable
 fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: String) -> Unit) {
@@ -38,12 +39,24 @@ fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: Str
     Screen("Account") { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             Section {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(user.fullName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Text("${user.email} · ${user.role.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SectionRow {
+                    AvatarPicker(user.avatarUrl, session)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(user.fullName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("${user.email} · ${user.role.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 RowDivider()
-                NavigationRow("Edit contact details") { onNavigate("account/profile") }
+                NavigationRow("Edit profile") { onNavigate("account/profile") }
+            }
+
+            Section {
+                NavigationRow("Calendar") { onNavigate("account/calendar") }
+                // Managers always; students only once the director publishes scholarships for the program.
+                if (user.role.managesProgram || user.currentProgram?.scholarshipsVisible == true) {
+                    RowDivider()
+                    NavigationRow("My scholarship") { onNavigate("account/scholarship") }
+                }
             }
 
             Section("Program") {
@@ -54,7 +67,7 @@ fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: Str
                 Section { NavigationRow("Share my location") { onNavigate("account/location") } }
             }
 
-            Section(footer = "Banking details, scholarships and inventory are managed on the web.") {
+            Section(footer = "Budgets, bank entries and final reports are managed on the web.") {
                 ActionRow("Open FACTS on the web") { uriHandler.openUri("https://facts.software") }
                 RowDivider()
                 ActionRow("Terms & privacy") { uriHandler.openUri("https://facts.software/terminos") }
