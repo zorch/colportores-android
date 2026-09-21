@@ -16,13 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import software.facts.app.core.User
 import software.facts.app.session.SessionViewModel
 import software.facts.app.ui.ActionRow
@@ -36,7 +34,6 @@ import software.facts.app.ui.displayTitle
 @Composable
 fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: String) -> Unit) {
     var confirmingSignOut by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
 
     Screen(stringResource(R.string.account)) { padding ->
@@ -90,7 +87,7 @@ fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: Str
             confirmButton = {
                 TextButton(onClick = {
                     confirmingSignOut = false
-                    scope.launch { session.signOut() }
+                    session.signOut()
                 }) { Text(stringResource(R.string.sign_out), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirmingSignOut = false }) { Text(stringResource(R.string.cancel)) } },

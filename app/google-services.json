@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "828934785560",
+    "project_id": "facts-f9105",
+    "storage_bucket": "facts-f9105.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:828934785560:android:ccbcbe24308f9e93a9116d",
+        "android_client_info": {
+          "package_name": "software.facts.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwr8Te65j1yaw3qBJFR5_72AAoKLeydEg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

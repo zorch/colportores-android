@@ -46,8 +46,7 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             try {
                 _state.value = SessionState.SignedIn(api.call { me() }.data)
-                container.tracker.refresh()
-                container.push.register()
+                afterSignIn()
             } catch (e: ApiException) {
                 if (e.status != 401) _state.value = SessionState.Unreachable(e.message)
             }
@@ -64,6 +63,15 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         }
         container.tokens.token = response.token
         _state.value = SessionState.SignedIn(response.user)
+        afterSignIn()
+    }
+
+    /**
+     * Resuming tracking and registering for push are session work, not screen work: signing in
+     * disposes the login screen, and with it any coroutine started from there. They run here, on
+     * the session's own scope, or a slow request would be cancelled halfway.
+     */
+    private fun afterSignIn() = viewModelScope.launch {
         container.tracker.refresh()
         container.push.register()
     }
@@ -89,7 +97,8 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         runCatching { api.call { me() } }.onSuccess { _state.value = SessionState.SignedIn(it.data) }
     }
 
-    suspend fun signOut() {
+    /** Same reason as [afterSignIn]: the screen that asked is gone before the requests finish. */
+    fun signOut() = viewModelScope.launch {
         container.push.unregister() // needs the session that logout is about to end
         runCatching { api.call { logout() } }
         clear()
