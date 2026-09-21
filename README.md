@@ -2,7 +2,8 @@
 
 Native Kotlin / Jetpack Compose companion to [facts.software](https://facts.software) for canvassing programs, at
 feature parity with the iOS app (`../colportores-ios`): students file daily donation reports and share their location
-in the field; leaders and directors get the dashboard, the daily report, the review queue and the live map.
+in the field; leaders and directors get the dashboard, the daily report, the review queue, the live map and
+**Manage** — members, invitations, scholarships & pay, books & inventory, vans and analytics from the phone.
 
 - **API contract:** `../colportores/docs/MOBILE_API.md` · **Plan, Google Play checklist:** `../colportores/docs/MOBILE_APPS_PLAN.md` §4
 - minSdk 26, target/compile SDK 37. Compose + Material 3, Navigation-Compose, ViewModel + StateFlow, Retrofit + OkHttp +
@@ -13,12 +14,14 @@ in the field; leaders and directors get the dashboard, the daily report, the rev
 ```bash
 # 1. API with demo data (never touches the real database) — from ../colportores
 DB_DATABASE=colportores_testing php artisan migrate:fresh --seeder=MobileDemoSeeder
-DB_DATABASE=colportores_testing php artisan serve --no-reload --host=0.0.0.0
+MAIL_MAILER=log DB_DATABASE=colportores_testing php artisan serve --no-reload --host=0.0.0.0
+# MAIL_MAILER=log: the local .env uses Resend, and trying Manage › Invitations would send real emails.
 
 # 2. App (JDK 17+; local.properties needs sdk.dir)
 ./gradlew :app:installDebug        # Debug talks to http://10.0.2.2:8000 (the emulator's host), Release to https://facts.software
 ```
 Demo logins: `student@demo.test`, `leader@demo.test`, `director@demo.test` — password `password`.
+`student3@demo.test` is in the conference but not in the program: she shows up in Manage › Members › Add people.
 
 **Google Maps key (Live map):** add `MAPS_API_KEY=...` to `local.properties` (or the environment). The key needs
 "Maps SDK for Android" enabled; restrict it to package `software.facts.app` + your signing SHA-1. Without a key the
@@ -42,6 +45,7 @@ adb shell am start -n software.facts.app/.MainActivity \
   --es facts_email leader@demo.test --es facts_password password --ei facts_tab 2
 adb exec-out screencap -p > map.png
 ```
+For managers tab 3 is Manage; add `--es facts_screen members|invitations|scholarships|books|vans|analytics` to open one of its screens.
 
 ## Release
 
@@ -67,8 +71,9 @@ app/src/main/java/software/facts/app/
   core/      ApiClient (Retrofit, Bearer, 401 → sign out), Models (the contract), TokenStore (Keystore), Format
   session/   SessionViewModel: Loading / SignedOut / Unreachable / SignedIn(user)
   location/  LocationService (foreground service), LocationTracker (protocol), PingQueue (Room)
-  feature/   login, today (+DailyForm, BooksForm), reports, dashboard, dailyreport (+Pending), livemap, location, account
-  ui/        theme and the shared pieces: Loadable, Section rows, StatTile, BarChart, FormDialog
+  feature/   login, today (+DailyForm, BooksForm), reports, dashboard, dailyreport (+Pending), livemap, location, account,
+             manage (hub, Members, Invitations, Scholarships, Books, Vans, Analytics)
+  ui/        theme and the shared pieces: Loadable, Section rows, StatTile, BarChart, FormDialog / SubmitForm
 ```
 
 Design notes worth knowing before changing things:
@@ -83,5 +88,8 @@ Design notes worth knowing before changing things:
   (if that call fails offline, the opt-out is retried before the server's switch is trusted again) → 1000-point cap.
 - The service stops itself; `LocationTracker.stop()` never calls `stopService()`, because stopping a service whose
   `startForegroundService()` is still pending crashes the app.
+- Manage forms all go through `SubmitForm` (iOS: `FormSubmitter`): Save disabled while saving or invalid → the server's
+  message on failure → close and reload the originating list on success. Scholarship numbers are **display only**: they
+  come from the server's `ScholarshipCalculator`; never recompute them in the app.
 - No `BOOT_COMPLETED` in v1 (iOS does not survive a reboot either): tracking resumes the next time the app is opened.
   Aggressive OEM battery savers can kill the service — the notification disappears when that happens.

@@ -119,7 +119,8 @@ fun SectionRow(
 fun LabeledRow(label: String, value: String, onClick: (() -> Unit)? = null) {
     SectionRow(onClick = onClick) {
         Text(label, Modifier.weight(1f))
-        Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // A tappable value (a date to pick, a phone to call) reads as a link.
+        Text(value, color = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

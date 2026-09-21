@@ -10,6 +10,7 @@ import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -46,6 +47,27 @@ interface FactsApi {
     @POST("dailies/{id}/{action}") suspend fun review(@Path("id") id: Int, @Path("action") action: String): Envelope<Daily>
     @GET("live-map") suspend fun liveMap(): LiveMap
     @GET("live-map/trail/{id}") suspend fun trail(@Path("id") userId: Int): Trail
+
+    // Management (directors and leaders)
+    @GET("members") suspend fun members(): MembersResponse
+    @GET("members/candidates") suspend fun memberCandidates(): CandidatesResponse
+    @POST("members") suspend fun addMembers(@Body body: JsonObject): Ok
+    @GET("members/{id}") suspend fun member(@Path("id") id: Int): MemberDetail
+    @DELETE("members/{id}") suspend fun removeMember(@Path("id") id: Int): Ok
+    @POST("members/{id}/promote") suspend fun promoteMember(@Path("id") id: Int): Ok
+    @GET("invitations") suspend fun invitations(): InvitationsResponse
+    @POST("invitations") suspend fun invite(@Body body: JsonObject): Ok
+    @DELETE("invitations/{id}") suspend fun cancelInvitation(@Path("id") id: Int): Ok
+    @GET("scholarships") suspend fun scholarships(): ScholarshipReport
+    @GET("books") suspend fun stock(): StockResponse
+    @POST("books") suspend fun createBook(@Body body: JsonObject): Ok
+    @POST("inventory/stock") suspend fun addStock(@Body body: JsonObject): Ok
+    @POST("inventory/program") suspend fun assignToProgram(@Body body: JsonObject): Ok
+    @GET("vans") suspend fun vans(): VansResponse
+    @POST("vans") suspend fun createVan(@Body body: JsonObject): Ok
+    @PATCH("vans/{id}") suspend fun updateVan(@Path("id") id: Int, @Body body: JsonObject): Ok
+    @DELETE("vans/{id}") suspend fun deleteVan(@Path("id") id: Int): Ok
+    @GET("analytics") suspend fun analytics(): Analytics
 
     @GET("location") suspend fun location(): LocationState
     @PUT("location/sharing") suspend fun setSharing(@Body body: JsonObject): LocationState

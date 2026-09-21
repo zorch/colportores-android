@@ -21,11 +21,11 @@ import kotlin.math.pow
 
 class Bar(val label: String, val value: Double)
 
-/** Rounds the axis up to 1, 2 or 5 × 10ⁿ so the grid lines land on readable numbers. */
+/** Rounds the axis up to a readable step × 10ⁿ (whose half is readable too, for the middle grid line). */
 internal fun niceCeiling(value: Double): Double {
     if (value <= 0) return 1.0
     val magnitude = 10.0.pow(ceil(log10(value)) - 1)
-    return listOf(1.0, 2.0, 5.0, 10.0).first { it * magnitude >= value } * magnitude
+    return listOf(1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0).first { it * magnitude >= value } * magnitude
 }
 
 /** A plain bar chart: one series, three grid lines, a label under every [labelStride]-th bar. */

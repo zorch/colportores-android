@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.WbSunny
@@ -16,12 +17,16 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -36,6 +41,14 @@ import software.facts.app.feature.dailyreport.PendingReviewScreen
 import software.facts.app.feature.dashboard.DashboardScreen
 import software.facts.app.feature.livemap.LiveMapScreen
 import software.facts.app.feature.location.LocationScreen
+import software.facts.app.feature.manage.AnalyticsScreen
+import software.facts.app.feature.manage.BooksScreen
+import software.facts.app.feature.manage.InvitationsScreen
+import software.facts.app.feature.manage.ManageScreen
+import software.facts.app.feature.manage.MemberDetailScreen
+import software.facts.app.feature.manage.MembersScreen
+import software.facts.app.feature.manage.ScholarshipsScreen
+import software.facts.app.feature.manage.VansScreen
 import software.facts.app.feature.reports.MyReportsScreen
 import software.facts.app.feature.today.TodayScreen
 import software.facts.app.session.SessionViewModel
@@ -52,17 +65,23 @@ private val managerTabs = listOf(
     Tab("dashboard", "Dashboard", Icons.Default.BarChart),
     Tab("daily-report", "Reports", Icons.Default.Description),
     Tab("live-map", "Live map", Icons.Default.Map),
+    Tab("manage", "Manage", Icons.Default.GridView),
 )
 
 private val accountTab = Tab("account", "Account", Icons.Default.AccountCircle)
 
 @Composable
-fun MainTabs(user: User, session: SessionViewModel, initialTab: Int) {
+fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScreen: String? = null) {
     val tabs = (if (user.role.managesProgram) managerTabs else studentTabs) + accountTab
     val nav = rememberNavController()
     val current by nav.currentBackStackEntryAsState()
     // Pushed screens are named "<tab>/<screen>", so their tab stays highlighted.
     val currentTab = current?.destination?.route?.substringBefore('/')
+
+    // Scripted launches can open a Manage screen directly (facts_screen=members|invitations|scholarships|books|vans|analytics).
+    LaunchedEffect(Unit) {
+        if (initialScreen != null && user.role.managesProgram) nav.navigate("manage/$initialScreen")
+    }
 
     Scaffold(
         bottomBar = {
@@ -110,4 +129,29 @@ private fun NavGraphBuilder.managerScreens(isDirector: Boolean, nav: NavHostCont
     composable("daily-report") { DailyReportScreen(onOpenPending = { nav.navigate("daily-report/pending") }) }
     composable("daily-report/pending") { PendingReviewScreen(canReview = isDirector, onBack = nav::popBackStack) }
     composable("live-map") { LiveMapScreen() }
+
+    composable("manage") { ManageScreen(onOpen = { nav.navigate("manage/$it") }) }
+    composable("manage/members") { entry ->
+        // The detail screen raises this flag on the list's entry when it removes or promotes someone.
+        val changed by entry.savedStateHandle.getStateFlow("changed", false).collectAsState()
+        MembersScreen(
+            changed = changed,
+            onReloaded = { entry.savedStateHandle["changed"] = false },
+            onOpen = { nav.navigate("manage/members/${it.id}") },
+            onBack = nav::popBackStack,
+        )
+    }
+    composable("manage/members/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) { entry ->
+        MemberDetailScreen(
+            memberId = entry.arguments?.getInt("id") ?: 0,
+            isDirector = isDirector,
+            onChanged = { nav.previousBackStackEntry?.savedStateHandle?.set("changed", true) },
+            onBack = nav::popBackStack,
+        )
+    }
+    composable("manage/invitations") { InvitationsScreen(isDirector, onBack = nav::popBackStack) }
+    composable("manage/scholarships") { ScholarshipsScreen(onBack = nav::popBackStack) }
+    composable("manage/books") { BooksScreen(onBack = nav::popBackStack) }
+    composable("manage/vans") { VansScreen(onBack = nav::popBackStack) }
+    composable("manage/analytics") { AnalyticsScreen(onBack = nav::popBackStack) }
 }

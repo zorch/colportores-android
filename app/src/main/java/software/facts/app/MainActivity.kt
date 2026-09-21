@@ -31,8 +31,9 @@ import software.facts.app.ui.LocalContainer
 /**
  * Debug builds accept scripted launches (screenshots, smoke runs), like FACTS_EMAIL on iOS:
  * adb shell am start -n software.facts.app/.MainActivity --es facts_email leader@demo.test --es facts_password password --ei facts_tab 2
+ * (managers: tab 3 is Manage; add --es facts_screen members|invitations|scholarships|books|vans|analytics to open one of its screens)
  */
-data class ScriptedLaunch(val email: String?, val password: String?, val tab: Int)
+data class ScriptedLaunch(val email: String?, val password: String?, val tab: Int, val screen: String? = null)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
             email = intent.getStringExtra("facts_email").takeIf { BuildConfig.DEBUG && savedInstanceState == null },
             password = intent.getStringExtra("facts_password"),
             tab = if (BuildConfig.DEBUG) intent.getIntExtra("facts_tab", 0) else 0,
+            screen = intent.getStringExtra("facts_screen").takeIf { BuildConfig.DEBUG },
         )
         // A scripted login always starts from a clean session.
         if (script.email != null) container.tokens.token = null
@@ -72,7 +74,7 @@ private fun Root(session: SessionViewModel, script: ScriptedLaunch) {
         }
         // Every screen is scoped to the current program: rebuild them all when it changes.
         is SessionState.SignedIn -> key(current.user.currentProgram?.id) {
-            MainTabs(current.user, session, initialTab = script.tab)
+            MainTabs(current.user, session, initialTab = script.tab, initialScreen = script.screen)
         }
     }
 }
