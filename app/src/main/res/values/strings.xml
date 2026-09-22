@@ -99,6 +99,7 @@
     <string name="code">Code</string>
     <string name="comments_optional">Comments (optional)</string>
     <string name="conference_users">Conference users</string>
+    <string name="confirm_with_your_password">Confirm with your password</string>
     <string name="contact">Contact</string>
     <string name="cost_usd">Cost (USD)</string>
     <string name="couldnt_cancel">Couldn\'t cancel</string>
@@ -130,11 +131,17 @@
     <string name="delete_3">Delete</string>
     <string name="delete_4">Delete %1$s?</string>
     <string name="delete_account">Delete account</string>
+    <string name="delete_account_footer">Permanently deletes your account and personal data.</string>
+    <string name="delete_account_signed_out">You are signed out on every phone. This cannot be undone.</string>
+    <string name="delete_account_what_goes">This permanently deletes your profile, contact and payment details, photo, location history and application.</string>
+    <string name="delete_account_what_stays">Donation reports, advances and scholarship records you produced stay with your program, anonymised, because they are its accounting records.</string>
+    <string name="delete_my_account">Delete my account</string>
     <string name="delete_s_account">Delete %1$s\'s account</string>
     <string name="delete_s_account_2">Delete %1$s\'s account?</string>
     <string name="delete_the_report_of_on">Delete the report of %1$s on %2$s</string>
     <string name="delete_this_advance">Delete this advance?</string>
     <string name="delete_this_report">Delete this report?</string>
+    <string name="delete_your_facts_account">Delete your FACTS account?</string>
     <string name="deleted_student">Deleted student</string>
     <string name="delivered">Delivered</string>
     <string name="delivery">Delivery</string>
@@ -413,6 +420,7 @@
     <string name="their_reports_stay_in_the_program">Their reports stay in the program. They keep their FACTS account and can be added again.</string>
     <string name="theme_park">Theme park</string>
     <string name="they_are_signed_out_everywhere_and">They are signed out everywhere and can no longer log in. Their reports stay in the records.</string>
+    <string name="this_cannot_be_undone">This cannot be undone.</string>
     <string name="this_program_is_finished_nothing_else">This program is finished. Nothing else can be registered.</string>
     <string name="this_traveler">this traveler</string>
     <string name="time">Time</string>
@@ -457,6 +465,7 @@
     <string name="who_receives_it">Who receives it</string>
     <string name="why">Why</string>
     <string name="you_join_the_new_program_and">You join the new program and the app switches to it.</string>
+    <string name="your_account_was_deleted">Your account was deleted.</string>
     <string name="your_director_hasnt_assigned_you_to">Your director hasn\'t assigned you to a program. Pull down to refresh once they do.</string>
     <string name="your_scholarship_appears_once_you_have">Your scholarship appears once you have reports in this program.</string>
     <string name="zelle">Zelle</string>

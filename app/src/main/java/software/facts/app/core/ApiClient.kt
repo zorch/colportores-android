@@ -16,6 +16,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HTTP
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -40,6 +41,7 @@ interface FactsApi {
     @POST("auth/logout") suspend fun logout(): Ok
     @GET("me") suspend fun me(): Envelope<User>
     @PATCH("me") suspend fun updateMe(@Body body: JsonObject): Envelope<User>
+    @HTTP(method = "DELETE", path = "me", hasBody = true) suspend fun deleteAccount(@Body body: JsonObject): Ok
     @GET("me/options") suspend fun profileOptions(): ProfileOptions
     @Multipart @POST("me/avatar") suspend fun uploadAvatar(@Part photo: MultipartBody.Part): Envelope<User>
     @GET("me/scholarship") suspend fun myScholarship(): MyScholarship

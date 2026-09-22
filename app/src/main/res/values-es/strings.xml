@@ -98,6 +98,7 @@
     <string name="code">Código</string>
     <string name="comments_optional">Comentarios (opcional)</string>
     <string name="conference_users">Usuarios de la conferencia</string>
+    <string name="confirm_with_your_password">Confirma con tu contraseña</string>
     <string name="contact">Contacto</string>
     <string name="cost_usd">Costo (USD)</string>
     <string name="couldnt_cancel">No se pudo cancelar</string>
@@ -129,11 +130,17 @@
     <string name="delete_3">Eliminar</string>
     <string name="delete_4">¿Eliminar %1$s?</string>
     <string name="delete_account">Eliminar cuenta</string>
+    <string name="delete_account_footer">Elimina para siempre tu cuenta y tus datos personales.</string>
+    <string name="delete_account_signed_out">Se cierra tu sesión en todos los teléfonos. No se puede deshacer.</string>
+    <string name="delete_account_what_goes">Esto elimina para siempre tu perfil, datos de contacto y de pago, foto, historial de ubicación y solicitud.</string>
+    <string name="delete_account_what_stays">Los reportes de donaciones, anticipos y registros de beca que generaste se quedan en tu programa, anonimizados, porque son su contabilidad.</string>
+    <string name="delete_my_account">Eliminar mi cuenta</string>
     <string name="delete_s_account">Eliminar la cuenta de %1$s</string>
     <string name="delete_s_account_2">¿Eliminar la cuenta de %1$s?</string>
     <string name="delete_the_report_of_on">Eliminar el reporte de %1$s del %2$s</string>
     <string name="delete_this_advance">¿Eliminar este anticipo?</string>
     <string name="delete_this_report">¿Eliminar este reporte?</string>
+    <string name="delete_your_facts_account">¿Eliminar tu cuenta de FACTS?</string>
     <string name="deleted_student">Estudiante eliminado</string>
     <string name="delivered">Entregados</string>
     <string name="delivery">Entrega</string>
@@ -412,6 +419,7 @@
     <string name="their_reports_stay_in_the_program">Sus reportes se quedan en el programa. Conserva su cuenta de FACTS y se le puede volver a agregar.</string>
     <string name="theme_park">Parque temático</string>
     <string name="they_are_signed_out_everywhere_and">Se cierra su sesión en todos lados y ya no podrá entrar. Sus reportes se conservan.</string>
+    <string name="this_cannot_be_undone">No se puede deshacer.</string>
     <string name="this_program_is_finished_nothing_else">Este programa terminó. Ya no se puede registrar nada.</string>
     <string name="this_traveler">este viajero</string>
     <string name="time">Hora</string>
@@ -456,6 +464,7 @@
     <string name="who_receives_it">Quién lo recibe</string>
     <string name="why">Por qué</string>
     <string name="you_join_the_new_program_and">Entras al programa nuevo y la app cambia a él.</string>
+    <string name="your_account_was_deleted">Tu cuenta fue eliminada.</string>
     <string name="your_director_hasnt_assigned_you_to">Tu director aún no te asigna a un programa. Desliza hacia abajo para actualizar cuando lo haga.</string>
     <string name="your_scholarship_appears_once_you_have">Tu beca aparece cuando tengas reportes en este programa.</string>
     <string name="zelle">Zelle</string>

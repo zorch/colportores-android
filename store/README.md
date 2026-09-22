@@ -73,9 +73,11 @@ Everything here is ready to paste into Play Console. Assets were generated from 
 
 ## App content answers
 
-**App access** → "All or some functionality is restricted".
-Add the production demo accounts (student and leader) with the note: *"Accounts are issued by
-program directors on facts.software; there is no sign-up in the app."*
+**App access** → "All or some functionality is restricted". Use the review accounts that
+`php artisan review:demo-accounts` creates on production, in their own "FACTS App Review"
+conference (no real data is visible): `appreview.director@`, `appreview.leader@`,
+`appreview.student@` and `appreview.delete@facts.software` (the last one is for trying
+Account → Delete account). Running the command again with the same `--password` restores them.
 
 **Ads** → No.
 
@@ -99,8 +101,10 @@ users" (the live map) → "Everyone" with those two descriptors.
 | Other financial info (donations recorded) | Yes | No | Required | App functionality |
 | Device or other IDs (push token) | Yes | No | Required | App functionality (notifications) |
 
-All data is encrypted in transit. There is no sign-up in the app (directors issue accounts), and
-deletion is requested by email to the address on `/privacy`. Location points are deleted after 90
+All data is encrypted in transit. There is no sign-up in the app (directors issue accounts). Members
+delete their own account in the app (Account → Delete account, confirmed with the password), or ask
+by email to the address on `/privacy`. Deletion removes the profile, bank details, photo, locations,
+sessions and push tokens; donation reports stay with the program, anonymised. Location points are deleted after 90
 days (`locations:prune`).
 
 **Foreground service (location)** declaration

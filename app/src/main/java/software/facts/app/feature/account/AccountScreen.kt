@@ -76,6 +76,10 @@ fun AccountScreen(user: User, session: SessionViewModel, onNavigate: (route: Str
             Section {
                 ActionRow(stringResource(R.string.sign_out), color = MaterialTheme.colorScheme.error) { confirmingSignOut = true }
             }
+
+            Section(footer = stringResource(R.string.delete_account_footer)) {
+                ActionRow(stringResource(R.string.delete_account), color = MaterialTheme.colorScheme.error) { onNavigate("account/delete") }
+            }
         }
     }
 

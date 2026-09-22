@@ -13,6 +13,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import software.facts.app.AppContainer
+import software.facts.app.R
 import software.facts.app.core.ApiException
 import software.facts.app.core.Program
 import software.facts.app.core.User
@@ -28,6 +29,10 @@ sealed interface SessionState {
 class SessionViewModel(private val container: AppContainer) : ViewModel() {
     private val _state = MutableStateFlow<SessionState>(SessionState.Loading)
     val state: StateFlow<SessionState> = _state
+
+    private val _notice = MutableStateFlow<Int?>(null)
+    /** A one-off message for the login screen, such as the confirmation after deleting the account. */
+    val notice: StateFlow<Int?> = _notice
 
     private val api get() = container.api
 
@@ -102,6 +107,20 @@ class SessionViewModel(private val container: AppContainer) : ViewModel() {
         container.push.unregister() // needs the session that logout is about to end
         runCatching { api.call { logout() } }
         clear()
+    }
+
+    /**
+     * Deletes the account on the server, which also revokes every token and push registration
+     * there, then forgets this session locally. A wrong password throws for the screen to show.
+     */
+    suspend fun deleteAccount(password: String) {
+        api.call { deleteAccount(buildJsonObject { put("password", password) }) }
+        clear()
+        _notice.value = R.string.your_account_was_deleted
+    }
+
+    fun dismissNotice() {
+        _notice.value = null
     }
 
     /** Drops the session without calling the API (scripted debug launches start clean). */

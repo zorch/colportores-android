@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -159,6 +160,15 @@ fun LoginScreen(session: SessionViewModel, script: ScriptedLaunch) {
         }
     }
     MessageDialog(stringResource(R.string.check_your_email), resetMessage) { resetMessage = null }
+
+    val notice by session.notice.collectAsState()
+    notice?.let { res ->
+        AlertDialog(
+            onDismissRequest = session::dismissNotice,
+            title = { Text(stringResource(res)) },
+            confirmButton = { TextButton(onClick = session::dismissNotice) { Text(stringResource(R.string.ok)) } },
+        )
+    }
 }
 
 /** Asks for the email and lets the server answer: it never reveals whether the account exists. */

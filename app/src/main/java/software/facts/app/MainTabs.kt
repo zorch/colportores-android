@@ -45,6 +45,7 @@ import software.facts.app.core.Role
 import software.facts.app.core.User
 import software.facts.app.feature.account.AccountScreen
 import software.facts.app.feature.account.CalendarScreen
+import software.facts.app.feature.account.DeleteAccountScreen
 import software.facts.app.feature.account.MyScholarshipScreen
 import software.facts.app.feature.account.ProfileScreen
 import software.facts.app.feature.account.ProgramsScreen
@@ -157,6 +158,7 @@ fun MainTabs(user: User, session: SessionViewModel, initialTab: Int, initialScre
             composable("account/calendar") { CalendarScreen(canInvite = user.role.managesProgram, onBack = nav::popBackStack) }
             composable("account/scholarship") { MyScholarshipScreen(onBack = nav::popBackStack) }
             composable("account/location") { LocationScreen(onBack = nav::popBackStack) }
+            composable("account/delete") { DeleteAccountScreen(session, onBack = nav::popBackStack) }
         }
     }
 }
