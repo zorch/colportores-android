@@ -79,9 +79,13 @@ program directors on facts.software; there is no sign-up in the app."*
 
 **Ads** → No.
 
-**Content rating** → Business / Productivity questionnaire; no objectionable content → "Everyone".
+**Content rating** → "All other app types"; no objectionable content. Answer **Yes** to "users can
+interact" (leaders review members' reports) and to "shares the user's current location with other
+users" (the live map) → "Everyone" with those two descriptors.
 
 **Target audience** → 18+ (program members are adults).
+
+**Advertising ID** → No (the merged manifest has no `AD_ID` permission).
 
 **Data safety**
 
@@ -89,12 +93,15 @@ program directors on facts.software; there is no sign-up in the app."*
 |---|---|---|---|---|
 | Precise location | Yes | No | Optional (feature) | App functionality — shows the member on their program's live map |
 | Email address | Yes | No | Required | Account management, app functionality |
-| Name, phone, address | Yes | No | Optional | Account management |
+| Name, phone number, address | Yes | No | Optional | Account management |
 | Photos (profile photo) | Yes | No | Optional | App functionality |
-| Financial info (donations recorded) | Yes | No | Required | App functionality |
+| User payment info (bank for scholarship payouts, Profile) | Yes | No | Optional | Account management |
+| Other financial info (donations recorded) | Yes | No | Required | App functionality |
+| Device or other IDs (push token) | Yes | No | Required | App functionality (notifications) |
 
-All data is encrypted in transit. Account data is deleted on request through the program director
-(the app has no sign-up and no self-service deletion). Location history is kept by the program.
+All data is encrypted in transit. There is no sign-up in the app (directors issue accounts), and
+deletion is requested by email to the address on `/privacy`. Location points are deleted after 90
+days (`locations:prune`).
 
 **Foreground service (location)** declaration
 > FACTS uses a location foreground service only after the member turns on "Share my location". While
@@ -107,8 +114,11 @@ notification visible → tapping Stop.
 
 ## Still needed (not in this repo)
 
-- Privacy policy URL, public: the app links `https://facts.software/privacy` (404 today).
+- `https://facts.software/privacy` is live; set `PRIVACY_CONTACT_EMAIL` on the server, or it shows
+  the mail sender address as the privacy contact.
 - Production demo accounts for review (a student and a leader with 1–2 weeks of reports).
-- Upload keystore → `keystore.properties`, then `./gradlew :app:bundleRelease`.
 - Add the upload and Play App Signing SHA-1 fingerprints to the Google Maps key, or the store build
   shows a blank live map.
+
+The developer account is an organization account, so the 12-testers / 14-days closed test does not
+apply: a closed or internal test is optional before production.
