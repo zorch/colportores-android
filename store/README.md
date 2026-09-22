@@ -6,6 +6,9 @@ Everything here is ready to paste into Play Console. Assets were generated from 
 - `icon-512.png` — app icon, 512×512 (Store listing → App icon)
 - `feature-graphic-en.png` / `feature-graphic-es.png` — 1024×500 (Store listing → Feature graphic)
 - `screenshots/en/`, `screenshots/es/` — 6 phone screenshots each, 1080×2400
+- `screenshots/tablet-7/{en,es}/` — 6 each, 1080×1920 (7-inch tablet, 9:16)
+- `screenshots/tablet-10/{en,es}/` — 6 each, 1440×2560 (10-inch tablet, 9:16);
+  both made by `tablet-screenshots.sh` on the emulator with the demo seeder
 
 ## Store listing — English (default)
 
