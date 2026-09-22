@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed-icon variant: outlines only, because the launcher tints every pixel the same color. -->
+<!-- Themed-icon silhouette (Android 13+): the foreground's book and pin in one color, the pin's hole cut out. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="3"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M42,35h17a6,6 0,0 1,6 6v28a6,6 0,0 1,-6 6h-17a6,6 0,0 1,-6 -6v-28a6,6 0,0 1,6 -6zM69,39a6,6 0,0 1,4 5.5v26a6,6 0,0 1,-6 6h-14" />
-    <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.6"
-        android:strokeLineCap="round"
-        android:pathData="M43,46h15M43,53h15M43,60h15M43,67h8" />
+    <group android:translateX="21" android:translateY="21" android:scaleX="0.064453125" android:scaleY="0.064453125">
+        <group android:pivotX="512" android:pivotY="512" android:scaleX="1.06" android:scaleY="1.06" android:translateY="-42">
+            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+                android:pathData="M433.36,337.06 A96,96 0 1,1 590.64,337.06 L512,468 Z M474,248 A38,38 0 1,0 550,248 A38,38 0 1,0 474,248 Z" />
+        </group>
+        <group android:pivotX="512" android:pivotY="512" android:scaleX="1.18" android:scaleY="1.18" android:translateY="78">
+            <path android:fillColor="#FFFFFFFF"
+                android:pathData="M498,376 C392,334 286,390 178,446 L178,702 C286,646 392,590 498,632 Z M526,376 C632,334 738,390 846,446 L846,702 C738,646 632,590 526,632 Z" />
+        </group>
+    </group>
 </vector>

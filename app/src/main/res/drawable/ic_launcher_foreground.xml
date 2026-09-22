@@ -1,25 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same mark as the iOS icon: a report page over a book. Drawn inside the 66dp adaptive-icon safe zone. -->
+<!--
+    The iOS icon (colportores-ios/scripts/icon.swift, "pin" variant): an open book with a location pin.
+    Paths are that script's, flipped to y-down in its 1024 artboard; the artboard maps onto the 66dp
+    safe zone, so no launcher mask clips the book's corners. Vectors have no blur, so the left page's
+    drop shadow is a few stacked translucent strokes.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- back cover -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M46,38h20a6,6 0,0 1,6 6v26a6,6 0,0 1,-6 6h-20z" />
-    <!-- gap between the covers -->
-    <path
-        android:fillColor="#0E7A4E"
-        android:pathData="M40,33h22a7,7 0,0 1,7 7v30a7,7 0,0 1,-7 7h-22z" />
-    <!-- front page -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M42,35h17a6,6 0,0 1,6 6v28a6,6 0,0 1,-6 6h-17a6,6 0,0 1,-6 -6v-28a6,6 0,0 1,6 -6z" />
-    <path
-        android:strokeColor="#0E7A4E"
-        android:strokeWidth="2.6"
-        android:strokeLineCap="round"
-        android:pathData="M43,46h15M43,53h15M43,60h15M43,67h8" />
+    <group android:translateX="21" android:translateY="21" android:scaleX="0.064453125" android:scaleY="0.064453125">
+        <group android:pivotX="512" android:pivotY="512" android:scaleX="1.06" android:scaleY="1.06" android:translateY="-42">
+            <path android:fillColor="#FFFFD166" android:pathData="M433.36,337.06 A96,96 0 1,1 590.64,337.06 L512,468 Z" />
+            <path android:fillColor="#D906452B" android:pathData="M474,248 A38,38 0 1,0 550,248 A38,38 0 1,0 474,248 Z" />
+        </group>
+        <group android:pivotX="512" android:pivotY="512" android:scaleX="1.18" android:scaleY="1.18" android:translateY="78">
+            <group android:translateY="16">
+                <path android:strokeColor="#0F032A1B" android:strokeWidth="92" android:strokeLineJoin="round"
+                    android:pathData="M498,376 C392,334 286,390 178,446 L178,702 C286,646 392,590 498,632 Z" />
+                <path android:strokeColor="#12032A1B" android:strokeWidth="60" android:strokeLineJoin="round"
+                    android:pathData="M498,376 C392,334 286,390 178,446 L178,702 C286,646 392,590 498,632 Z" />
+                <path android:strokeColor="#17032A1B" android:strokeWidth="30" android:strokeLineJoin="round"
+                    android:pathData="M498,376 C392,334 286,390 178,446 L178,702 C286,646 392,590 498,632 Z" />
+                <path android:fillColor="#1A032A1B"
+                    android:pathData="M498,376 C392,334 286,390 178,446 L178,702 C286,646 392,590 498,632 Z" />
+            </group>
+            <path android:fillColor="#FFFFFFFF" android:pathData="M498,376 C392,334 286,390 178,446 L178,702 C286,646 392,590 498,632 Z" />
+            <path android:fillColor="#FFE6F2EA" android:pathData="M526,376 C632,334 738,390 846,446 L846,702 C738,646 632,590 526,632 Z" />
+            <path android:pathData="M512,376h56v256h-56z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="512" android:startY="0"
+                        android:endX="568" android:endY="0"
+                        android:startColor="#5706452B"
+                        android:endColor="#0006452B" />
+                </aapt:attr>
+            </path>
+        </group>
+    </group>
 </vector>
