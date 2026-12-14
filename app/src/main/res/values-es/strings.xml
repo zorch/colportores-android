@@ -470,4 +470,6 @@
     <string name="zelle">Zelle</string>
     <string name="yes">Sí</string>
     <string name="no">No</string>
+    <string name="my_day">Mi día</string>
+    <string name="reports_you_submit_from_my_day">Aquí aparecen los reportes que envías desde Mi día.</string>
 </resources>

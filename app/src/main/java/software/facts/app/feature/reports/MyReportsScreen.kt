@@ -29,11 +29,12 @@ import software.facts.app.ui.EmptyState
 import software.facts.app.ui.Loadable
 import software.facts.app.ui.Screen
 
+/** Its own tab for students; pushed from "My day" (with [onBack]) for directors and leaders. */
 @Composable
-fun MyReportsScreen() {
+fun MyReportsScreen(onBack: (() -> Unit)? = null) {
     var editing by remember { mutableStateOf<Daily?>(null) }
 
-    Screen(stringResource(R.string.my_reports)) { padding ->
+    Screen(stringResource(R.string.my_reports), onBack = onBack) { padding ->
         Loadable(
             key = "my-reports",
             load = {
@@ -46,7 +47,7 @@ fun MyReportsScreen() {
             modifier = Modifier.padding(padding),
         ) { (leaders, dailies), reload ->
             if (dailies.isEmpty()) {
-                EmptyState(Icons.Default.Description, stringResource(R.string.no_reports_yet), stringResource(R.string.reports_you_submit_from_the_today))
+                EmptyState(Icons.Default.Description, stringResource(R.string.no_reports_yet), stringResource(if (onBack != null) R.string.reports_you_submit_from_my_day else R.string.reports_you_submit_from_the_today))
             } else {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
                     items(dailies, key = { it.id }) { daily ->

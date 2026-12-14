@@ -36,10 +36,14 @@ import java.time.LocalDate
 
 /** One day's donations grouped by van, plus the director's review queue. */
 @Composable
-fun DailyReportScreen(onOpenPending: () -> Unit) {
+fun DailyReportScreen(onOpenPending: () -> Unit, onOpenMyDay: () -> Unit) {
     var day by rememberSaveable { mutableStateOf(Format.apiDay(LocalDate.now())) }
 
-    Screen(stringResource(R.string.daily_report), actions = { TextButton(onClick = onOpenPending) { Text(stringResource(R.string.pending)) } }) { padding ->
+    Screen(stringResource(R.string.daily_report), actions = {
+        // Directors and leaders sell too: their own report, same screen as a student's.
+        TextButton(onClick = onOpenMyDay) { Text(stringResource(R.string.my_day)) }
+        TextButton(onClick = onOpenPending) { Text(stringResource(R.string.pending)) }
+    }) { padding ->
         // A new day is a new load.
         Loadable("daily-report-$day", { dailyReport(day) }, Modifier.padding(padding)) { report, _ ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {

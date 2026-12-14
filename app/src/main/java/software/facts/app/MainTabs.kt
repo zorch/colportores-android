@@ -192,7 +192,11 @@ private fun NavGraphBuilder.studentScreens(nav: NavHostController) {
 
 private fun NavGraphBuilder.managerScreens(isDirector: Boolean, session: SessionViewModel, nav: NavHostController) {
     composable("dashboard") { DashboardScreen() }
-    composable("daily-report") { DailyReportScreen(onOpenPending = { nav.navigate("daily-report/pending") }) }
+    composable("daily-report") {
+        DailyReportScreen(onOpenPending = { nav.navigate("daily-report/pending") }, onOpenMyDay = { nav.navigate("daily-report/my-day") })
+    }
+    composable("daily-report/my-day") { TodayScreen(onBack = nav::popBackStack, onOpenMyReports = { nav.navigate("daily-report/my-reports") }) }
+    composable("daily-report/my-reports") { MyReportsScreen(onBack = nav::popBackStack) }
     composable("daily-report/pending") { PendingReviewScreen(canReview = isDirector, onBack = nav::popBackStack) }
     composable("live-map") { LiveMapScreen() }
 

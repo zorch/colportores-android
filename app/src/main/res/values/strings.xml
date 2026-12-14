@@ -471,4 +471,6 @@
     <string name="zelle">Zelle</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
+    <string name="my_day">My day</string>
+    <string name="reports_you_submit_from_my_day">Reports you submit from My day show up here.</string>
 </resources>

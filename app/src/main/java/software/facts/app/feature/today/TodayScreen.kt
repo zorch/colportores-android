@@ -38,15 +38,19 @@ import software.facts.app.ui.SectionRow
 import software.facts.app.ui.StatTile
 import software.facts.app.ui.displayTitle
 
-/** The student's day: totals so far, today's report, books taken out. */
+/**
+ * The student's day: totals so far, today's report, books taken out.
+ * Directors and leaders report their own donations too: they reach it as "My day",
+ * pushed from the Reports tab (with [onBack] and [onOpenMyReports]), like iOS.
+ */
 @Composable
-fun TodayScreen() {
+fun TodayScreen(onBack: (() -> Unit)? = null, onOpenMyReports: (() -> Unit)? = null) {
     var editing by remember { mutableStateOf<DailyFormMode?>(null) }
     var addingBooksTo by remember { mutableStateOf<Daily?>(null) }
 
-    Screen(stringResource(R.string.today)) { padding ->
+    Screen(stringResource(if (onBack != null) R.string.my_day else R.string.today), onBack = onBack) { padding ->
         Loadable("home", { home() }, Modifier.padding(padding)) { home, reload ->
-            Content(home, onEdit = { editing = it }, onAddBooks = { addingBooksTo = it })
+            Content(home, onEdit = { editing = it }, onAddBooks = { addingBooksTo = it }, onOpenMyReports = onOpenMyReports)
 
             editing?.let { mode ->
                 DailyForm(mode, home.leaders) { saved ->
@@ -65,7 +69,7 @@ fun TodayScreen() {
 }
 
 @Composable
-private fun Content(home: Home, onEdit: (DailyFormMode) -> Unit, onAddBooks: (Daily) -> Unit) {
+private fun Content(home: Home, onEdit: (DailyFormMode) -> Unit, onAddBooks: (Daily) -> Unit, onOpenMyReports: (() -> Unit)?) {
     val program = home.program
     val mine = home.mine
     if (program == null || mine == null) {
@@ -113,6 +117,10 @@ private fun Content(home: Home, onEdit: (DailyFormMode) -> Unit, onAddBooks: (Da
                     Text(stringResource(R.string.report_todays_donations), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                 }
             }
+        }
+
+        if (onOpenMyReports != null) {
+            Section { ActionRow(stringResource(R.string.my_reports), onClick = onOpenMyReports) }
         }
 
         if (home.events.isNotEmpty()) {
